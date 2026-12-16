@@ -40,3 +40,50 @@ Regra de roteamento: um pedido ativa **um** ramo e uma folha.
 ## Módulos
 
 Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele abre.
+
+### Marketing e tráfego
+
+| Folha | Dono |
+|---|---|
+| Estratégia de funil, orçamento, plano integrado | 🧩 `marketing-strategist` (chama as outras na ordem) |
+| Conceito de anúncio, direção de arte, ganchos, plano de teste | 🧩 `creative-director` |
+| Revisão de roteiro e copy de anúncio | 🧩 `copy-review` |
+| Conteúdo orgânico e calendário | 🧩 `social-media` |
+| Leitura de campanha na Meta, auditoria, estrutura | 🧩 `traffic-manager` |
+| Aquisição, entrada de cliente, ciclo criativo, relatório | `references/sops/01-aquisicao.md` a `references/sops/04-relatorio-mensal.md` |
+
+### Automação
+
+| Folha | Dono |
+|---|---|
+| Desenho: enquadrar, mapa, ferramentas, fluxograma, nós | 🧩 `automation-composer` |
+| Prova de papel de negócio, com número | 🧩 `automation-proof` |
+| Processo do desenho ao ar | `references/sops/05-fabrica-automacao.md` |
+| Modelo de desenho | `automations/_TEMPLATE/DESIGN.md` |
+| Limpar workflow do n8n antes de publicar | 🛠️ `tools/automacao/sanitize-workflow.py` |
+
+### Engenharia reversa
+
+| Folha | Dono |
+|---|---|
+| Desmontar produto físico, software, código, automação | 🧩 `engenharia-reversa` |
+| Desmontar anúncios de concorrentes | `references/sops/06-teardown-anuncios.md` |
+| Do brief ao pacote de fábrica | `references/sops/07-fabrica-produto.md` |
+
+### Web e sites locais
+
+| Folha | Dono |
+|---|---|
+| UX, auditoria, wireframe, redesign, acessibilidade | 🧩 `web-designer` |
+| Site de negócio local, da base de dados à prévia | 🧩 `site-local` |
+| Página com história no scroll | 🧩 `scroll-story-sites` |
+| Venda e entrega de site local | `references/sops/08-site-local.md` |
+| Checagem de site, cartão de compartilhamento, fotos | 🛠️ `tools/web/` |
+
+### Vídeo
+
+| Folha | Dono |
+|---|---|
+| Vídeo explicativo: roteiro, storyboard, narração, cenas, render | 🧩 `video-explicativo` |
+| Render, prévia, lint, narração, legenda, conferência | 🛠️ `tools/video/` |
+| Controle do Chromium (compartilhado com Web) | 🛠️ `tools/lib/cdp.mjs` |

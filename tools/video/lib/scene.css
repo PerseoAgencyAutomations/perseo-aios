@@ -1,0 +1,123 @@
+/* Visual base das cenas. Troque as variáveis pela sua marca. */
+:root {
+	--fundo: #0d0f13;
+	--fundo-2: #161a21;
+	--linha: #2a303b;
+	--texto: #eef0f3;
+	--texto-2: #9aa1ad;
+	--destaque: #4f9dff;
+	--bom: #3ecf8e;
+	--ruim: #ff5c6c;
+	--fonte: 'Inter', 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+	--mono: 'JetBrains Mono', 'DejaVu Sans Mono', Menlo, monospace;
+}
+
+* {
+	margin: 0;
+	padding: 0;
+	box-sizing: border-box;
+}
+
+html,
+body {
+	width: 100vw;
+	height: 100vh;
+	overflow: hidden;
+}
+
+body {
+	background: var(--fundo);
+	color: var(--texto);
+	font-family: var(--fonte);
+	font-size: 22px;
+	-webkit-font-smoothing: antialiased;
+}
+
+.stage {
+	position: absolute;
+	inset: 0;
+}
+
+.mono {
+	font-family: var(--mono);
+}
+
+.muted {
+	color: var(--texto-2);
+}
+
+.destaque {
+	color: var(--destaque);
+}
+
+h1 {
+	font-size: 64px;
+	font-weight: 700;
+	line-height: 1.05;
+	letter-spacing: -0.02em;
+}
+
+h2 {
+	font-size: 40px;
+	font-weight: 600;
+	line-height: 1.15;
+}
+
+/* cartão: separa por tom, não por borda colorida */
+.card {
+	background: var(--fundo-2);
+	border: 1px solid var(--linha);
+	border-radius: 14px;
+	padding: 22px 26px;
+}
+
+/* barra de progresso: <div class="bar"><i></i></div>, preenchida por fillBar() */
+.bar {
+	height: 12px;
+	background: var(--linha);
+	border-radius: 6px;
+	overflow: hidden;
+}
+
+.bar > i {
+	display: block;
+	height: 100%;
+	width: 0;
+	background: var(--destaque);
+}
+
+/* etiqueta curta */
+.chip {
+	display: inline-block;
+	padding: 4px 12px;
+	border-radius: 999px;
+	background: var(--fundo-2);
+	border: 1px solid var(--linha);
+	font-size: 16px;
+	color: var(--texto-2);
+}
+
+/* legenda criada por captions() */
+.cap {
+	position: absolute;
+	left: 50%;
+	bottom: 7vh;
+	transform: translateX(-50%);
+	max-width: 80vw;
+	padding: 10px 18px;
+	border-radius: 10px;
+	background: rgba(0, 0, 0, 0.72);
+	font-size: 30px;
+	font-weight: 600;
+	text-align: center;
+	opacity: 0;
+}
+
+/* marca d'água criada por watermark('logo.svg') */
+.wm {
+	position: absolute;
+	top: 34px;
+	right: 44px;
+	width: 120px;
+	opacity: 0.55;
+}

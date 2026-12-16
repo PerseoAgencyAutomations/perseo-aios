@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<link rel="stylesheet" href="../lib/scene.css">
+<style>
+	#titulo { position: absolute; left: 8vw; top: 16vh; max-width: 84vw; }
+	#sub { position: absolute; left: 8vw; top: 40vh; font-size: 28px; }
+	#painel { position: absolute; left: 8vw; top: 52vh; width: 46vw; }
+	#painel .linha { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+	#numero { font-size: 44px; font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+	<h1 id="titulo">Do pedido à entrega em 3 passos</h1>
+	<p id="sub" class="muted">cada fala dispara uma mudança na tela</p>
+	<div id="painel" class="card">
+		<div class="linha"><span class="chip">pedidos atendidos sem uma pessoa</span><span id="numero" class="mono">0%</span></div>
+		<div class="bar" id="barra"><i></i></div>
+	</div>
+</div>
+<script src="../lib/scene.js"></script>
+<script>
+	// legenda escrita à mão; com narração, quem gera é o bin/captions.py
+	const CAPS = [
+		[0.4, 2.6, 'O quadro é função do tempo.'],
+		[2.8, 5.6, 'A mesma cena, no mesmo instante, sai igual sempre.'],
+	];
+	window.DURATION = 6;
+	const cap = captions(CAPS);
+	window.seek = (t) => {
+		appear($('#titulo'), t, 0.2, 0.6);
+		appear($('#sub'), t, 1.0, 0.5);
+		appear($('#painel'), t, 2.0, 0.5);
+		fillBar($('#barra'), t, 2.6, 0.82, 1.2);
+		count($('#numero'), t, 2.6, 82, 1.2, (v) => Math.round(v) + '%');
+		cap(t);
+	};
+	window.seek(0);
+</script>
+</body>
+</html>

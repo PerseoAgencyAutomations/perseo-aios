@@ -35,7 +35,12 @@ Mapa: `references/skill-tree.md`. Módulos disponíveis e o que cada um traz: `r
 
 - **Núcleo**: este arquivo, memória, `decisions/`, `wiki/`, `/aios-sync`, `/wiki`, `/debug-loop`.
 - **Análise**: primeiros princípios, planejamento, brainstorm. Faltou dado, pergunte antes de assumir.
-- **Módulos instalados**: liste aqui cada módulo que você instalar, com o ramo que ele abre.
+- **Marketing**: funil, criativo, copy, conteúdo orgânico, tráfego pago na Meta. `marketing-strategist`, `creative-director`, `copy-review`, `social-media`, `traffic-manager`. Processos 01 a 04 em `references/sops/`.
+- **Automação**: desenho antes do código, prova de papel de negócio. `automation-composer`, `automation-proof`. Processo 05.
+- **Engenharia reversa**: desmontar produto, software, código, anúncio ou automação e desenhar a sua versão. `engenharia-reversa`. Processos 06 e 07.
+- **Web**: UX e redesign, site local, página com história no scroll. `web-designer`, `site-local`, `scroll-story-sites`. Processo 08. Ferramentas em `tools/web/`.
+- **Vídeo**: vídeo explicativo com cena em HTML, narração conferida e legenda. `video-explicativo`. Ferramentas em `tools/video/`.
+- Módulo que você não usa sai sem quebrar o núcleo: apague as skills dele e a linha acima. Lista completa e o que cada um traz: `references/modulos.md`.
 
 Ramo fora da lista só ativa se o pedido for explicitamente daquele domínio.
 
@@ -58,11 +63,13 @@ Prioridade velha é dívida: se a data acima passar de 30 dias, rode `/aios-sync
 | Pasta | O quê |
 |---|---|
 | `frentes/` | uma aposta, uma pasta. O que está vivo: `frentes/README.md` |
-| `references/` | voz, mapa de skills, módulos, guias |
+| `clients/` | dado de cliente e prospect. Fora do git: o backup aborta se aparecer |
+| `automations/` | uma automação, uma pasta, com `DESIGN.md` (modelo em `automations/_TEMPLATE/DESIGN.md`) |
+| `references/` | voz, mapa de skills, módulos, processos em `references/sops/` |
 | `decisions/` | `log.md` (só cresce), `index.md` (gerado), `open-items.md` |
 | `wiki/` | base de conhecimento viva |
 | `archives/` | o que saiu de circulação. Move pra cá, não apaga |
-| `tools/` | scripts locais: checagem do sistema, índice de decisões, segredo, backup |
+| `tools/` | scripts locais: checagem do sistema, índice de decisões, segredo, backup; e as ferramentas dos módulos (`tools/web/`, `tools/video/`, `tools/automacao/`) |
 | `secrets/` | chaves, fora do git |
 
 Estudo de uma aposta nasce dentro da pasta dela. Aposta que morreu vai pra `archives/`.

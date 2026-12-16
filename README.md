@@ -52,7 +52,19 @@ Teste do segredo: `python3 -I tools/segredo/teste.py`.
 
 ## Módulos
 
-O núcleo serve pra qualquer negócio. As capacidades de negócio entram como módulos, um por vez: marketing e tráfego, mercado BR, automação, web e sites locais, vídeo, estudo e produto. A lista e o estado de cada um estão em `references/modulos.md`.
+O núcleo serve pra qualquer negócio. As capacidades de negócio entram como módulos, cada um com suas skills, processos e ferramentas:
+
+| Módulo | Pra quê |
+|---|---|
+| Marketing e tráfego | estratégia de funil, criativo de anúncio, revisão de copy, conteúdo orgânico, leitura de campanha na Meta |
+| Automação | desenhar a automação antes do código e provar com número que ela cumpre o papel |
+| Engenharia reversa | desmontar um produto, software, código, anúncio ou automação e desenhar a sua versão |
+| Web e sites locais | UX, site de negócio local, página com história no scroll, checagem automática de site |
+| Vídeo | vídeo explicativo com cena em HTML, narração por IA conferida por outro modelo e legenda |
+
+Mercado BR e Estudo vêm depois. O que cada módulo instala, e como tirar um que você não usa: `references/modulos.md`.
+
+As ferramentas rodam sem `npm install`: Node 22 ou mais novo, Python 3, ffmpeg e um Chromium. Detalhe no README de cada pasta em `tools/`.
 
 ## Estrutura
 
@@ -60,13 +72,14 @@ O núcleo serve pra qualquer negócio. As capacidades de negócio entram como m�
 CLAUDE.md               roteador, carrega em toda sessão
 .claude/settings.json   bloqueios e hook
 .claude/hooks/          barra segredo no prompt
-.claude/skills/         aios-sync, wiki, debug-loop
+.claude/skills/         núcleo (aios-sync, wiki, debug-loop) e as skills dos módulos
 decisions/              log, índice gerado, pendências
 wiki/                   esquema, índice, log, fontes em raw/
-references/             voz, mapa de skills, módulos
+references/             voz, mapa de skills, módulos, processos (sops/)
+automations/            uma automação, uma pasta, com o desenho
 frentes/                uma aposta, uma pasta
 archives/               o que saiu de circulação
-tools/                  checagem, índice, segredo, backup
+tools/                  checagem, índice, segredo, backup; web/, video/, automacao/, lib/
 connections.md          sistemas que o AIOS alcança
 ```
 

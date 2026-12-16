@@ -7,4 +7,5 @@
 
 ## Núcleo
 
-- [ ] 2026-12-15 | Publicar os módulos um por vez, na ordem de `references/modulos.md` | `references/modulos.md`
+- [x] 2026-12-15 | Publicar os módulos um por vez, na ordem de `references/modulos.md` | `references/modulos.md`
+- [ ] 2026-12-15 | Publicar Mercado BR e Estudo | `references/modulos.md`

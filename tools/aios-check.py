@@ -17,6 +17,7 @@ SYSTEM_FILES = [
     "connections.md",
     "references/skill-tree.md",
     "references/modulos.md",
+    "references/sops/README.md",
     "frentes/README.md",
 ]
 SKIP_DIRS = {"node_modules", "archives", ".git", "_work", "__pycache__"}
@@ -56,7 +57,7 @@ def check_pointers():
                 tok = tok.strip().rstrip(".,;:)")
                 if tok.startswith(("http", "$", "-", "/api", "npx", "python3")):
                     continue
-                if tok.startswith("secrets/"):
+                if tok.startswith(("secrets/", "clients/")):
                     continue  # fica fora do git: num clone novo a pasta ainda não existe
                 if " " in tok or tok.startswith("/") or "{" in tok or "<" in tok:
                     continue

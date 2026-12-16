@@ -29,3 +29,13 @@ Depois de escrever, regenere o índice: `python3 tools/decisions-index.py`.
 **Alternativas:** publicar tudo junto, descartado por ser grande demais pra revisar com cuidado.
 
 **Owner:** operador.
+
+## 2026-12-15 · Cinco módulos entram juntos, com texto próprio
+
+**Decisão:** entram Marketing e tráfego, Automação, Engenharia reversa, Web e sites locais e Vídeo. Toda skill foi reescrita com texto próprio, sem copiar o original de onde veio a ideia. Skill sem origem registrada ou de terceiro sem licença ficou de fora. As ferramentas de vídeo e de site dividem um controle do Chromium sem dependência (`tools/lib/cdp.mjs`).
+
+**Why:** texto próprio dispensa licença de terceiro e tira junto o que era específico de um negócio. Os cinco módulos se chamam entre si (o processo de site local usa a prova de automação; o estrategista chama o diretor de criação), então revisar juntos pega a ligação entre eles.
+
+**Alternativas:** um módulo por vez, como dizia a entrada anterior. Ficou caro rever as chamadas entre módulos cinco vezes.
+
+**Owner:** operador.

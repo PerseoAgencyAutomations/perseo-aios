@@ -17,7 +17,7 @@ PADROES = [
     ("token Slack", r"\bxox[abprs]-[A-Za-z0-9-]{10,}"),
     ("chave AWS", r"\bAKIA[0-9A-Z]{16}\b"),
     ("chave Google", r"\bAIza[0-9A-Za-z_-]{35}\b"),
-    ("JWT (n8n API, Supabase service_role etc.)", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
+    ("JWT", r"\beyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"),
     ("token Apify", r"\bapify_api_[A-Za-z0-9]{20,}"),
     ("token de bot Telegram", r"\b\d{8,10}:AA[A-Za-z0-9_-]{33}\b"),
     ("chave privada", r"-----BEGIN [A-Z ]*PRIVATE KEY-----"),
@@ -37,7 +37,7 @@ def main() -> int:
     sys.stderr.write(
         "Prompt barrado: parece ter segredo (" + ", ".join(achados) + ").\n"
         "Ele não foi enviado ao modelo.\n"
-        "1. Salve o valor num arquivo (.env ou ~/.config/...) e me diga só o caminho.\n"
+        "1. Salve o valor num arquivo em secrets/ e me diga só o nome do arquivo.\n"
         "2. Se colou esse valor em outro lugar (chat, print, site), trate como queimado e rotacione.\n"
         "Falso positivo? Reescreva o trecho truncado (ex.: sk-or-v1-abc...) e envie de novo.\n"
     )

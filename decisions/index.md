@@ -5,4 +5,5 @@
 
 | Data | Decisão | Linha | Estado |
 |---|---|---|---|
+| 2026-12-15 | Cinco módulos entram juntos, com texto próprio | [log.md:33](log.md#L33) |  |
 | 2026-12-15 | O núcleo sai sozinho e os módulos vêm depois | [log.md:23](log.md#L23) |  |
