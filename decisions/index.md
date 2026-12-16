@@ -5,5 +5,6 @@
 
 | Data | Decisão | Linha | Estado |
 |---|---|---|---|
+| 2026-12-16 | A auditoria de código entra no módulo Engenharia reversa | [log.md:43](log.md#L43) |  |
 | 2026-12-15 | Cinco módulos entram juntos, com texto próprio | [log.md:33](log.md#L33) |  |
 | 2026-12-15 | O núcleo sai sozinho e os módulos vêm depois | [log.md:23](log.md#L23) |  |

@@ -67,6 +67,7 @@ Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele 
 | Folha | Dono |
 |---|---|
 | Desmontar produto físico, software, código, automação | 🧩 `engenharia-reversa` |
+| Auditar código: achados com prova, plano e issue | 🧩 `auditoria-codigo` |
 | Desmontar anúncios de concorrentes | `references/sops/06-teardown-anuncios.md` |
 | Do brief ao pacote de fábrica | `references/sops/07-fabrica-produto.md` |
 

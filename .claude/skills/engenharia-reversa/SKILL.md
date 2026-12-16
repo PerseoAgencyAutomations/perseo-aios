@@ -49,6 +49,7 @@ Escolha o tipo e siga a trilha dele. **Sem resposta:** assuma o mais provável, 
 3. **Separe o que o código faz do que parece querer fazer:** regra morta, duplicada ou contraditória vai numa lista própria.
 4. **Prove:** cada regra importante ganha um teste que passa hoje. Regra sem teste fica marcada como deduzida.
 5. Sai com `docs/regras.md` no projeto, e as dúvidas pro dono do código.
+6. Quer saber o que consertar (bug, segurança, teste faltando)? Siga a `auditoria-codigo`.
 
 ### Anúncio e funil de concorrente
 Siga `references/sops/06-teardown-anuncios.md`.

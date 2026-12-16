@@ -37,7 +37,7 @@ Mapa: `references/skill-tree.md`. Módulos disponíveis e o que cada um traz: `r
 - **Análise**: primeiros princípios, planejamento, brainstorm. Faltou dado, pergunte antes de assumir.
 - **Marketing**: funil, criativo, copy, conteúdo orgânico, tráfego pago na Meta. `marketing-strategist`, `creative-director`, `copy-review`, `social-media`, `traffic-manager`. Processos 01 a 04 em `references/sops/`.
 - **Automação**: desenho antes do código, prova de papel de negócio. `automation-composer`, `automation-proof`. Processo 05.
-- **Engenharia reversa**: desmontar produto, software, código, anúncio ou automação e desenhar a sua versão. `engenharia-reversa`. Processos 06 e 07.
+- **Engenharia reversa**: desmontar produto, software, código, anúncio ou automação e desenhar a sua versão; auditar uma base de código com prova em cada achado. `engenharia-reversa`, `auditoria-codigo`. Processos 06 e 07.
 - **Web**: UX e redesign, site local, página com história no scroll. `web-designer`, `site-local`, `scroll-story-sites`. Processo 08. Ferramentas em `tools/web/`.
 - **Vídeo**: vídeo explicativo com cena em HTML, narração conferida e legenda. `video-explicativo`. Ferramentas em `tools/video/`.
 - Módulo que você não usa sai sem quebrar o núcleo: apague as skills dele e a linha acima. Lista completa e o que cada um traz: `references/modulos.md`.

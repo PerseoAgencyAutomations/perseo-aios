@@ -58,7 +58,7 @@ O núcleo serve pra qualquer negócio. As capacidades de negócio entram como m�
 |---|---|
 | Marketing e tráfego | estratégia de funil, criativo de anúncio, revisão de copy, conteúdo orgânico, leitura de campanha na Meta |
 | Automação | desenhar a automação antes do código e provar com número que ela cumpre o papel |
-| Engenharia reversa | desmontar um produto, software, código, anúncio ou automação e desenhar a sua versão |
+| Engenharia reversa | desmontar um produto, software, código, anúncio ou automação e desenhar a sua versão; auditar código com prova em cada achado |
 | Web e sites locais | UX, site de negócio local, página com história no scroll, checagem automática de site |
 | Vídeo | vídeo explicativo com cena em HTML, narração por IA conferida por outro modelo e legenda |
 

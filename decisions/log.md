@@ -39,3 +39,13 @@ Depois de escrever, regenere o índice: `python3 tools/decisions-index.py`.
 **Alternativas:** um módulo por vez, como dizia a entrada anterior. Ficou caro rever as chamadas entre módulos cinco vezes.
 
 **Owner:** operador.
+
+## 2026-12-16 · A auditoria de código entra no módulo Engenharia reversa
+
+**Decisão:** entra a `auditoria-codigo`, escrita do zero a partir de uma ficha do que a skill antiga fazia. Ela acrescenta o que faltava na antiga: prova em cada achado (medido, visto ou deduzido), checagem por um subagente novo antes de virar plano, sinais baratos primeiro (teste, lint, dependência, segredo) rodados numa cópia, falha de segurança fora de issue pública e issue só com OK.
+
+**Why:** auditar código com prova é trabalho que se vende e se mostra. Antes de entrar, a skill rodou em dois repositórios de teste. No que tinha 7 bugs conhecidos, ela achou 6 (um pela metade), e 14 dos 15 achados eram reais. No outro, os 5 achados com plano eram reais. O que os dois agentes acharam ambíguo virou regra, e uma revisão no Sonnet pegou mais 10 pontos, todos consertados.
+
+**Alternativas:** publicar a skill antiga só limpa, descartado: abria issue sozinha e não pedia prova.
+
+**Owner:** operador.
