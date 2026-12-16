@@ -1,7 +1,7 @@
 # Mapa de skills
 
 > Arquitetura das capacidades. O `CLAUDE.md` faz o roteamento e aponta pra cá.
-> Legenda: 🧩 skill do Claude Code · 🛠️ ferramenta local.
+> Legenda: 🧩 skill do Claude Code · 🛠️ ferramenta local · (MIT) skill de terceiro, com a licença na pasta.
 
 ## Como ler
 
@@ -28,7 +28,8 @@ Regra de roteamento: um pedido ativa **um** ramo e uma folha.
 | Depuração | 🧩 `debug-loop` |
 | Segredo | 🛠️ `tools/segredo/` (o modelo usa a chave sem ver o valor) · bloqueios em `.claude/settings.json` · hook `.claude/hooks/block-secrets.py` |
 | Backup | 🛠️ `tools/git-backup.sh` (aborta se houver dado de cliente ou segredo no git) |
-| Voz | `references/voice.md` |
+| Voz | `references/voice.md` · 🧩 `stop-slop` (MIT) |
+| Escrever skill nova, aprender um assunto (chamada manual) | 🧩 `writing-great-skills` (MIT) · 🧩 `teach` (MIT) |
 | Conexões | `connections.md` |
 
 ## Ramos horizontais
@@ -50,6 +51,9 @@ Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele 
 | Revisão de roteiro e copy de anúncio | 🧩 `copy-review` |
 | Conteúdo orgânico e calendário | 🧩 `social-media` |
 | Leitura de campanha na Meta, auditoria, estrutura | 🧩 `traffic-manager` |
+| Variações de copy em volume, várias plataformas | 🧩 `ad-creative` (MIT) |
+| SEO técnico, SEO pra buscador de IA, páginas em escala | 🧩 `seo-audit` (MIT) · 🧩 `ai-seo` (MIT) · 🧩 `programmatic-seo` (MIT) |
+| Preço, planos, retenção | 🧩 `pricing` (MIT) · 🧩 `churn-prevention` (MIT) |
 | Aquisição, entrada de cliente, ciclo criativo, relatório | `references/sops/01-aquisicao.md` a `references/sops/04-relatorio-mensal.md` |
 
 ### Automação
@@ -61,6 +65,7 @@ Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele 
 | Processo do desenho ao ar | `references/sops/05-fabrica-automacao.md` |
 | Modelo de desenho | `automations/_TEMPLATE/DESIGN.md` |
 | Limpar workflow do n8n antes de publicar | 🛠️ `tools/automacao/sanitize-workflow.py` |
+| Melhorar uma métrica de sistema que já roda | 🧩 `ce-optimize` (MIT) |
 
 ### Engenharia reversa
 
@@ -78,6 +83,7 @@ Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele 
 | UX, auditoria, wireframe, redesign, acessibilidade | 🧩 `web-designer` |
 | Site de negócio local, da base de dados à prévia | 🧩 `site-local` |
 | Página com história no scroll | 🧩 `scroll-story-sites` |
+| Direção de arte de página pública | 🧩 `taste-skill` (MIT) |
 | Venda e entrega de site local | `references/sops/08-site-local.md` |
 | Checagem de site, cartão de compartilhamento, fotos | 🛠️ `tools/web/` |
 
@@ -88,3 +94,10 @@ Cada módulo instalado ganha uma seção aqui, com os ramos e as folhas que ele 
 | Vídeo explicativo: roteiro, storyboard, narração, cenas, render | 🧩 `video-explicativo` |
 | Render, prévia, lint, narração, legenda, conferência | 🛠️ `tools/video/` |
 | Controle do Chromium (compartilhado com Web) | 🛠️ `tools/lib/cdp.mjs` |
+| Animação matemática no Manim (chamada manual) | 🧩 `manimce-best-practices` (MIT) |
+
+### Estudo
+
+| Folha | Dono |
+|---|---|
+| Aula ou canal vira transcrição e prints em `wiki/raw/` | 🛠️ `tools/estudo/` (depois, 🧩 `wiki` faz a síntese) |

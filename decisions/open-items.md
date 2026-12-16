@@ -8,4 +8,4 @@
 ## Núcleo
 
 - [x] 2026-12-15 | Publicar os módulos um por vez, na ordem de `references/modulos.md` | `references/modulos.md`
-- [ ] 2026-12-15 | Publicar Mercado BR e Estudo | `references/modulos.md`
+- [ ] 2026-12-15 | Publicar Mercado BR, sem a análise de opções (Estudo publicado em 16/12) | `references/modulos.md`

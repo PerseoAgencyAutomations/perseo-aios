@@ -49,3 +49,13 @@ Depois de escrever, regenere o índice: `python3 tools/decisions-index.py`.
 **Alternativas:** publicar a skill antiga só limpa, descartado: abria issue sozinha e não pedia prova.
 
 **Owner:** operador.
+
+## 2026-12-16 · Skills de terceiro com licença MIT entram, e o Estudo é publicado
+
+**Decisão:** entram 12 skills de terceiro com licença MIT, com o texto e a licença do autor dentro da pasta: seis de marketing (`ad-creative`, `seo-audit`, `ai-seo`, `programmatic-seo`, `pricing`, `churn-prevention`), `ce-optimize`, `taste-skill`, `stop-slop`, `teach`, `writing-great-skills` e `manimce-best-practices`. Licença que proíbe uso comercial e kit com todos os direitos reservados ficam fora. O módulo Estudo sai com a ferramenta que transforma aula em transcrição e prints pro wiki.
+
+**Why:** são skills conhecidas e a licença permite redistribuir. Nenhuma foi editada aqui com dado nosso (só vieram do repositório de origem), e o código delas passou por varredura antes de entrar. O Estudo rodou de ponta a ponta com dado real: arquivo local, download de vídeo público e legenda de canal.
+
+**Alternativas:** reescrever as MIT com texto próprio, descartado: a licença já permite, e reescrever custa sem ganho.
+
+**Owner:** operador.

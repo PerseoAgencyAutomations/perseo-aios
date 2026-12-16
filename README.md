@@ -61,8 +61,9 @@ O núcleo serve pra qualquer negócio. As capacidades de negócio entram como m�
 | Engenharia reversa | desmontar um produto, software, código, anúncio ou automação e desenhar a sua versão; auditar código com prova em cada achado |
 | Web e sites locais | UX, site de negócio local, página com história no scroll, checagem automática de site |
 | Vídeo | vídeo explicativo com cena em HTML, narração por IA conferida por outro modelo e legenda |
+| Estudo | aula ou canal vira transcrição e prints no wiki, sem IA e sem custo |
 
-Mercado BR e Estudo vêm depois. O que cada módulo instala, e como tirar um que você não usa: `references/modulos.md`.
+Alguns módulos trazem skills conhecidas de terceiros, com licença MIT, que ficam com o texto e a licença do autor dentro da pasta. Mercado BR vem depois. O que cada módulo instala, e como tirar um que você não usa: `references/modulos.md`.
 
 As ferramentas rodam sem `npm install`: Node 22 ou mais novo, Python 3, ffmpeg e um Chromium. Detalhe no README de cada pasta em `tools/`.
 

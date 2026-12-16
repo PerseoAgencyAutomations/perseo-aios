@@ -21,6 +21,9 @@ node_modules/
 __pycache__/
 *.pyc
 
+# Pasta de trabalho do tools/estudo (sobra só se o processo morrer)
+wiki/raw/_tmp-*/
+
 # Saída de build e cache
 dist/
 .cache/

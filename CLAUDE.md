@@ -33,13 +33,14 @@ Ao receber um pedido, identifique **Ramo → Folha**, ative só as regras desse 
 
 Mapa: `references/skill-tree.md`. Módulos disponíveis e o que cada um traz: `references/modulos.md`.
 
-- **Núcleo**: este arquivo, memória, `decisions/`, `wiki/`, `/aios-sync`, `/wiki`, `/debug-loop`.
+- **Núcleo**: este arquivo, memória, `decisions/`, `wiki/`, `/aios-sync`, `/wiki`, `/debug-loop`. De terceiro: `stop-slop` (tira da prosa o jeito de texto de IA); `writing-great-skills` e `teach` só por chamada manual.
 - **Análise**: primeiros princípios, planejamento, brainstorm. Faltou dado, pergunte antes de assumir.
-- **Marketing**: funil, criativo, copy, conteúdo orgânico, tráfego pago na Meta. `marketing-strategist`, `creative-director`, `copy-review`, `social-media`, `traffic-manager`. Processos 01 a 04 em `references/sops/`.
-- **Automação**: desenho antes do código, prova de papel de negócio. `automation-composer`, `automation-proof`. Processo 05.
+- **Marketing**: funil, criativo, copy, conteúdo orgânico, tráfego pago na Meta. `marketing-strategist`, `creative-director`, `copy-review`, `social-media`, `traffic-manager`. Processos 01 a 04 em `references/sops/`. De terceiro: `ad-creative`, `seo-audit`, `ai-seo`, `programmatic-seo`, `pricing`, `churn-prevention`. Conceito de anúncio na Meta é do `creative-director`; o `ad-creative` entra quando o pedido é volume de variações de copy.
+- **Automação**: desenho antes do código, prova de papel de negócio. `automation-composer`, `automation-proof`. Processo 05. De terceiro: `ce-optimize` (melhorar uma métrica de um sistema que já roda, com laço medido).
 - **Engenharia reversa**: desmontar produto, software, código, anúncio ou automação e desenhar a sua versão; auditar uma base de código com prova em cada achado. `engenharia-reversa`, `auditoria-codigo`. Processos 06 e 07.
-- **Web**: UX e redesign, site local, página com história no scroll. `web-designer`, `site-local`, `scroll-story-sites`. Processo 08. Ferramentas em `tools/web/`.
-- **Vídeo**: vídeo explicativo com cena em HTML, narração conferida e legenda. `video-explicativo`. Ferramentas em `tools/video/`.
+- **Web**: UX e redesign, site local, página com história no scroll. `web-designer`, `site-local`, `scroll-story-sites`. Processo 08. Ferramentas em `tools/web/`. De terceiro: `taste-skill` (direção de arte de página pública).
+- **Vídeo**: vídeo explicativo com cena em HTML, narração conferida e legenda. `video-explicativo`. Ferramentas em `tools/video/`. De terceiro, por chamada manual: `manimce-best-practices` (animação matemática no Manim).
+- **Estudo**: aula ou canal vira transcrição e prints em `wiki/raw/`, pro `/wiki ingest`. Ferramentas em `tools/estudo/`.
 - Módulo que você não usa sai sem quebrar o núcleo: apague as skills dele e a linha acima. Lista completa e o que cada um traz: `references/modulos.md`.
 
 Ramo fora da lista só ativa se o pedido for explicitamente daquele domínio.
@@ -69,7 +70,7 @@ Prioridade velha é dívida: se a data acima passar de 30 dias, rode `/aios-sync
 | `decisions/` | `log.md` (só cresce), `index.md` (gerado), `open-items.md` |
 | `wiki/` | base de conhecimento viva |
 | `archives/` | o que saiu de circulação. Move pra cá, não apaga |
-| `tools/` | scripts locais: checagem do sistema, índice de decisões, segredo, backup; e as ferramentas dos módulos (`tools/web/`, `tools/video/`, `tools/automacao/`) |
+| `tools/` | scripts locais: checagem do sistema, índice de decisões, segredo, backup; e as ferramentas dos módulos (`tools/web/`, `tools/video/`, `tools/automacao/`, `tools/estudo/`) |
 | `secrets/` | chaves, fora do git |
 
 Estudo de uma aposta nasce dentro da pasta dela. Aposta que morreu vai pra `archives/`.
