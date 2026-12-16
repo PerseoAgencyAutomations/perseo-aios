@@ -2,8 +2,7 @@
 """
 Prepara foto de perfil do Google pro site: 2x com Lanczos + máscara de nitidez.
 
-Foto de perfil do Google vem em tamanhos muito diferentes (de 480x848 a 3024x4032 num teste
-de 2026-09). Quando a foto é menor que o degrau, num topo
+Foto de perfil do Google vem em tamanhos muito diferentes (de 480x848 a 3024x4032). Quando a foto é menor que o degrau, num topo
 de 1920px o navegador estica sozinho, com filtro burro, e o resultado é o borrão granulado. Aqui
 o trabalho é feito uma vez, com Lanczos e unsharp: não inventa detalhe (nada inventa), mas
 devolve borda definida em vez de papa.

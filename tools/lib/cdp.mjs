@@ -76,7 +76,27 @@ export async function openPage(alvo, { transparent = false, needsSeek = false, v
 		],
 		{ stdio: ['ignore', 'ignore', 'ignore'] },
 	);
+	// erro no meio ou saída do processo: o Chromium e o perfil temporário não ficam pra trás
+	let fechado = false;
+	const limpa = () => {
+		if (fechado) return;
+		fechado = true;
+		try {
+			chrome.kill();
+		} catch {}
+		try {
+			fs.rmSync(udd, { recursive: true, force: true });
+		} catch {}
+	};
+	process.once('exit', limpa);
+	try {
+		return await conecta();
+	} catch (e) {
+		limpa();
+		throw e;
+	}
 
+	async function conecta() {
 	const portFile = path.join(udd, 'DevToolsActivePort');
 	let port;
 	for (let i = 0; i < 150 && !port; i++) {
@@ -189,10 +209,12 @@ export async function openPage(alvo, { transparent = false, needsSeek = false, v
 		ws.close();
 		chrome.kill();
 		await sleep(200);
-		fs.rmSync(udd, { recursive: true, force: true });
+		limpa();
+		process.removeListener('exit', limpa);
 	};
 
 	return { send, on, evalJs, seek, screenshot, close, goto, setViewport, duration, file: isUrl ? alvo : path.resolve(alvo) };
+	}
 }
 
 /** Atalho das cenas de vídeo: arquivo local que expõe window.seek e window.DURATION. */

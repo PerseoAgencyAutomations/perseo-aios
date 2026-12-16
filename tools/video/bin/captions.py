@@ -57,8 +57,8 @@ def speech_segments(wav):
 
 def split_text(text, segs, dur, lead):
     """Reparte o texto entre os trechos de voz, cortando só em pontuação."""
-    # reticências (... ou …) não cortam: o [^,.]+ sozinho comia dois dos três pontos e a legenda saía "drug . and" (Sumérios, 16/10/2026)
-    # vírgula ou ponto entre dígitos também não cortam: "120,000" saía em duas legendas ("120," / "000 and...", Esparta 16/10/2026)
+    # reticências (... ou …) não cortam: o [^,.]+ sozinho comia dois dos três pontos e a legenda quebrava no meio
+    # vírgula ou ponto entre dígitos também não cortam: "120,000" saía em duas legendas ("120," / "000...")
     units = [u.strip() for u in re.findall(r'(?:[^,.]|\.\.\.|(?<=\d)[,.](?=\d))+[,.]?', text) if u.strip()]
     counts = [len(u.split()) for u in units]
     total_words, total_time = sum(counts), sum(e - s for s, e in segs)

@@ -11,7 +11,7 @@ Conteúdo orgânico tem três trabalhos: mostrar que você sabe, deixar prova à
 
 ## Antes de escrever
 
-- **De quem é o perfil?** Do operador: leia "O negócio hoje" no `CLAUDE.md`. De cliente: leia `clients/<nome>/`. Sem isso, pergunte o que a marca vende, pra quem e qual o tom.
+- **De quem é o perfil?** Do operador: leia "O negócio hoje" no `CLAUDE.md`. De cliente: leia `clients/<nome>/`. Sem isso, pergunte o que a marca vende, pra quem e qual o tom. **Sem resposta:** assuma o mais provável, escreva a suposição numa linha e siga. O que mexe com dinheiro, cliente ou publicação espera a resposta.
 - **Quem segue?** Escreva pra essa pessoa, não pra colega de área.
 
 ## Pilares (ponto de partida, ajuste ao perfil)
@@ -19,7 +19,7 @@ Conteúdo orgânico tem três trabalhos: mostrar que você sabe, deixar prova à
 | Pilar | Fatia | O que é |
 |---|---|---|
 | Educação | 40% | ensina uma coisa que o público usa amanhã |
-| Prova | 30% | resultado, print, antes e depois de processo, depoimento |
+| Prova | 30% | resultado, print, antes e depois de processo, depoimento. Negócio local: trabalho feito, avaliação do Google, cliente satisfeito (com autorização) |
 | Bastidor | 20% | como o trabalho é feito, ferramenta, rotina |
 | Conversa | 10% | chamada direta: oferta, pergunta, convite pro direct |
 
@@ -35,7 +35,9 @@ Por peça:
 - **Legenda:** pronta, com quebra de linha
 - **Hashtags:** 3 a 5 do nicho
 
-Calendário: tabela com dia, tipo, pilar e gancho. Uma semana por vez, a não ser que peçam mais.
+Calendário: tabela com dia, tipo, pilar e gancho. Uma semana por vez, a não ser que peçam mais. Entregue o calendário primeiro; as peças completas, quando pedirem.
+
+Sem prova disponível, a fatia de prova vira educação até ela existir. Negócio local: cidade e bairro na legenda e na localização do post.
 
 ## Regras
 
@@ -45,3 +47,4 @@ Calendário: tabela com dia, tipo, pilar e gancho. Uma semana por vez, a não se
 - Reels: tela que muda a cada 3 segundos no máximo. Vídeo parado perde a pessoa.
 - Toda legenda e roteiro passam por `references/voice.md` antes de entregar.
 - Texto publicado em nome do operador: mostre o rascunho antes. Quem posta é o operador.
+- Perfil de cliente: quem aprova é o cliente.

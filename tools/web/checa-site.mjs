@@ -1,19 +1,24 @@
 #!/usr/bin/env node
 // Confere um site publicado em várias larguras de tela. Sem dependência: usa tools/lib/cdp.mjs.
 //
-//   node tools/web/checa-site.mjs https://exemplo.com.br [--local] [--links 40]
+//   node tools/web/checa-site.mjs https://exemplo.com.br [--local] [--links 40] [--espera 1500]
+//   node tools/web/checa-site.mjs pagina.html            (arquivo local: sem checagem de link)
 //
 // FALHA (sai com código 1):
 //   transbordo      algo passa da largura da tela e cria rolagem lateral
-//   toque           link ou botão menor que 24x24 px no celular (WCAG 2.2, 2.5.8)
-//   erro de JS      exceção na página
+//   toque           link ou botão menor que 24x24 px no celular, sem os 24 px de folga em volta
+//                   que o WCAG 2.2 (2.5.8) aceita como exceção; link dentro de frase não conta
+//   erro de JS      exceção na página, até --espera ms depois de carregar
+//   recurso         imagem, script ou CSS respondendo 400 ou mais
 //   link quebrado   link da mesma origem respondendo 400 ou mais
 //   h1              nenhum ou mais de um
 //   viewport        sem <meta name="viewport">
 // AVISO:
-//   imagem sem alt, botão principal menor que 44x44 px, texto menor que 12 px no celular,
+//   console.error, imagem sem alt, botão principal menor que 44x44 px, texto menor que 12 px no celular,
 //   sem título ou descrição, sem og:image (a prévia do link no WhatsApp sai sem foto)
 //   --local: sem link de telefone (tel:) ou WhatsApp visível no celular
+import fs from 'node:fs';
+import path from 'node:path';
 import { openPage } from '../lib/cdp.mjs';
 
 const args = process.argv.slice(2);
@@ -21,13 +26,22 @@ const opt = (nome, padrao) => {
 	const i = args.indexOf(nome);
 	return i === -1 ? padrao : args[i + 1];
 };
-const alvo = args.find((a) => /^https?:\/\//.test(a));
-if (!alvo) {
-	console.error('uso: checa-site.mjs https://site [--local] [--links 40]');
+const valores = new Set([opt('--links'), opt('--espera')].filter(Boolean));
+const bruto = args.find((a) => !a.startsWith('--') && !valores.has(a));
+const ehUrl = /^https?:\/\//.test(bruto || '');
+if (!bruto || (!ehUrl && !fs.existsSync(bruto))) {
+	console.error('uso: checa-site.mjs https://site | pagina.html [--local] [--links 40] [--espera 1500]');
 	process.exit(2);
 }
+const alvo = ehUrl ? bruto : 'file://' + path.resolve(bruto);
 const LOCAL = args.includes('--local');
 const MAX_LINKS = Number(opt('--links', 40));
+const ESPERA = Number(opt('--espera', 1500));
+if (!Number.isInteger(MAX_LINKS) || MAX_LINKS < 0 || !Number.isFinite(ESPERA) || ESPERA < 0) {
+	console.error('--links pede um inteiro (0 desliga) e --espera, milissegundos');
+	process.exit(2);
+}
+const dorme = (ms) => new Promise((r) => setTimeout(r, ms));
 const LARGURAS = [360, 390, 768, 1024, 1280, 1920];
 
 const falhas = [];
@@ -35,11 +49,27 @@ const avisos = [];
 const falha = (m) => falhas.push(m);
 const aviso = (m) => avisos.push(m);
 
-const pagina = await openPage(alvo, { viewport: { width: 390, height: 844, mobile: true } });
+let pagina;
+try {
+	pagina = await openPage(ehUrl ? bruto : path.resolve(bruto), { viewport: { width: 390, height: 844, mobile: true } });
+} catch (e) {
+	console.error(`não consegui abrir ${alvo}: ${e.message}`);
+	process.exit(2);
+}
 const errosJs = [];
+const consoleErros = [];
+const recursos = [];
 pagina.on('Runtime.exceptionThrown', (p) => errosJs.push(p.exceptionDetails?.exception?.description?.split('\n')[0] || p.exceptionDetails?.text));
-// recarrega pra pegar erro que acontece no carregamento, já com o ouvinte ligado
+pagina.on('Runtime.consoleAPICalled', (p) => {
+	if (p.type === 'error') consoleErros.push(p.args?.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 140));
+});
+pagina.on('Network.responseReceived', (p) => {
+	if (p.type !== 'Document' && p.response?.status >= 400) recursos.push(`${p.response.status} ${p.response.url}`);
+});
+await pagina.send('Network.enable');
+// recarrega pra pegar erro que acontece no carregamento, já com os ouvintes ligados
 await pagina.goto(alvo);
+await dorme(ESPERA);
 
 const MEDE = (mobile) => `(() => {
 	const W = innerWidth;
@@ -66,14 +96,23 @@ const MEDE = (mobile) => `(() => {
 	const pequenos = [], medios = [];
 	const texto = [];
 	if (${mobile}) {
-		for (const el of document.querySelectorAll('a[href], button, input, select, textarea, [role=button]')) {
-			if (!vis(el)) continue;
-			const r = el.getBoundingClientRect();
-			// link dentro de parágrafo é exceção da própria regra
-			const emTexto = el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.parentElement?.closest('p, li');
-			if (emTexto) continue;
+		const alvos = [...document.querySelectorAll('a[href], button, input, select, textarea, [role=button]')]
+			.filter(vis)
+			// link dentro de frase é exceção da própria regra
+			.filter((el) => !(el.tagName === 'A' && getComputedStyle(el).display === 'inline' && el.parentElement?.closest('p, li')))
+			.map((el) => ({ el, r: el.getBoundingClientRect() }));
+		const menor = (a) => a.r.width < 24 || a.r.height < 24;
+		const centro = (r) => [r.left + r.width / 2, r.top + r.height / 2];
+		const distRet = ([x, y], r) => Math.hypot(Math.max(r.left - x, 0, x - r.right), Math.max(r.top - y, 0, y - r.bottom));
+		// exceção de espaçamento: um círculo de 24 px no centro do alvo pequeno não encosta em outro alvo
+		// nem no círculo de outro alvo pequeno
+		const folga = (a) => alvos.every((b) => b === a || (menor(b)
+			? Math.hypot(centro(a.r)[0] - centro(b.r)[0], centro(a.r)[1] - centro(b.r)[1]) >= 24
+			: distRet(centro(a.r), b.r) >= 12));
+		for (const a of alvos) {
+			const { el, r } = a;
 			const rot = nome(el) + ' "' + (el.textContent || el.value || el.getAttribute('aria-label') || '').trim().slice(0, 30) + '"';
-			if (r.width < 24 || r.height < 24) pequenos.push(rot + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
+			if (menor(a) && !folga(a)) pequenos.push(rot + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
 			else if ((r.width < 44 || r.height < 44) && el.matches('button, .btn, [class*=button], [class*=btn], a[href^="tel:"], a[href*="wa.me"], a[href*="whatsapp"]'))
 				medios.push(rot + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
 		}
@@ -95,6 +134,7 @@ for (const W of LARGURAS) {
 	const mobile = W < 768;
 	await pagina.setViewport({ width: W, height: mobile ? 844 : 900, mobile });
 	await pagina.goto(alvo);
+	await dorme(300);
 	const m = await pagina.evalJs(MEDE(mobile));
 	// sem meta viewport o celular desenha em 980px: quem acusa isso é a checagem de viewport
 	if (m.largura > m.W + 1) falha(`transbordo em ${W}px: a página tem ${m.largura}px. Passam da borda: ${m.largos.join(', ') || 'não achei o elemento'}`);
@@ -126,11 +166,14 @@ if (!meta.og) aviso('sem og:image: o link no WhatsApp e nas redes sai sem foto')
 if (meta.semAlt.length) aviso(`${meta.semAlt.length} imagem(ns) sem alt: ${meta.semAlt.slice(0, 5).join(', ')}`);
 if (LOCAL && !contatoNoCelular) aviso('negócio local sem link de telefone ou WhatsApp visível no celular');
 
+await dorme(ESPERA);
 for (const e of [...new Set(errosJs)]) falha(`erro de JS: ${e}`);
+for (const r of [...new Set(recursos)]) falha(`recurso quebrado: ${r}`);
+for (const c of [...new Set(consoleErros)]) aviso(`console.error: ${c}`);
 await pagina.close();
 
 let testados = 0;
-for (const url of meta.links.slice(0, MAX_LINKS)) {
+for (const url of ehUrl ? meta.links.slice(0, MAX_LINKS) : []) {
 	testados++;
 	try {
 		let r = await fetch(url, { method: 'HEAD', redirect: 'follow' });

@@ -9,7 +9,9 @@ O que sai fora:
   2. Chaves de identificador de recurso (pasta do Drive, database do Notion, chat do
      Telegram, data table, planilha, calendario, destinatario de email) viram REDACTED.
   3. pinData, staticData, meta, versionId, shared, id, datas e contadores somem.
-  4. webhookId de cada no vira REDACTED.
+  4. webhookId de cada no vira REDACTED; path de webhook com cara de aleatorio tambem.
+  5. Resource locator do n8n ({"__rl": true, "value": ...}) numa chave da lista: o value vira REDACTED.
+  6. Cabecalho ou parametro cujo nome lembra chave (authorization, x-api-key, token...): o value vira REDACTED.
   5. Em qualquer string: host da instancia, e-mail, token de bot do Telegram e chave de
      API (sk-, sk-or-, Bearer) viram placeholder.
 
@@ -48,6 +50,9 @@ DROP_TOP = {
     "scopes", "usedCredentials", "isArchived",
 }
 
+SECRET_NAME = re.compile(r"auth|api[-_]?key|token|secret|password|senha|signature|cookie", re.I)
+RANDOM_PATH = re.compile(r"^[0-9a-f-]{16,}$|^[A-Za-z0-9_-]{24,}$", re.I)
+
 stats = {"credentials": 0, "keys": 0, "patterns": 0, "dropped": 0}
 
 
@@ -76,7 +81,19 @@ def walk(node):
                     out[key] = "REDACTED"
                     stats["keys"] += 1
                     continue
+                if isinstance(value, dict) and value.get("value") not in ("", None):
+                    out[key] = walk({**value, "value": "REDACTED"})
+                    stats["keys"] += 1
+                    continue
+            if key == "path" and isinstance(value, str) and RANDOM_PATH.match(value):
+                out[key] = "REDACTED"
+                stats["keys"] += 1
+                continue
             out[key] = walk(value)
+        # par nome/valor (headerParameters, queryParameters, bodyParameters)
+        if isinstance(out.get("name"), str) and SECRET_NAME.search(out["name"]) and isinstance(out.get("value"), str) and out["value"]:
+            out["value"] = "REDACTED"
+            stats["keys"] += 1
         return out
     if isinstance(node, list):
         return [walk(item) for item in node]

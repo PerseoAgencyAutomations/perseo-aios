@@ -21,7 +21,8 @@ if (!files.length) {
 for (const file of files) {
 	const scene = await openScene(file, { needsSeek: at !== null });
 	if (at !== null) await scene.seek(at);
-	const out = path.resolve(file).replace(/\.html$/, '.png');
+	const out = path.resolve(file).replace(/\.[^./]+$/, '') + '.png';
+	if (out === path.resolve(file)) throw new Error('a saída seria o próprio arquivo: ' + file);
 	fs.writeFileSync(out, await scene.screenshot());
 	console.log('ok', out);
 	await scene.close();

@@ -22,8 +22,9 @@ import pathlib
 import re
 import subprocess
 import sys
-import unicodedata
 import urllib.request
+
+from texto import words
 
 ROOT = pathlib.Path(__file__).resolve().parents[3]
 KEY_FILE = ROOT / 'secrets' / 'openrouter-api-key'
@@ -42,7 +43,7 @@ SYSTEM = (
 
 
 # --moldura: o roteiro vai entre aspas triplas, marcado como texto pra ler. Fala que soa como pedido ou briefing
-# ("You send a topic and approve the script...") fazia a voz responder "Understood..." (vídeo de gig, 17/10/2026).
+# ("Você manda o tema e aprova o roteiro...") faz a voz responder "Entendido..." em vez de ler.
 MOLDURA = 'Read the script between the triple quotes aloud, word for word. Do not read the quotes.\n"""\n{}\n"""'
 MOLDURA_ON = False
 
@@ -87,13 +88,6 @@ def speak(text, key, model, voice):
     return base64.b64decode(''.join(chunks)), ''.join(said), cost
 
 
-def words(s):
-    """Palavras em minúscula, sem pontuação: o modelo troca ponto por dois-pontos e isso não é erro de leitura.
-    Sem acento também: com acento a regex partia "recém" em "rec" e "m" (narração em PT, 28/10/2026)."""
-    s = unicodedata.normalize('NFD', s.lower().replace('’', "'"))
-    return re.findall(r"[a-z0-9']+", ''.join(c for c in s if unicodedata.category(c) != 'Mn'))
-
-
 def main():
     global MOLDURA_ON, TOM
     ap = argparse.ArgumentParser()
@@ -105,6 +99,7 @@ def main():
     ap.add_argument('--retomar', action='store_true', help='pula as falas que já têm .wav e transcrição')
     ap.add_argument('--moldura', action='store_true', help='manda o roteiro entre aspas triplas (fala que soa como pedido)')
     ap.add_argument('--tom', default=TOM, help='tom da leitura, em inglês (diálogo pede conversa, não documentário)')
+    ap.add_argument('--idioma', default='pt', help='idioma do roteiro: pt ou en (algarismo vira palavra nesse idioma ao comparar)')
     args = ap.parse_args()
     MOLDURA_ON = args.moldura
     TOM = args.tom
@@ -143,7 +138,7 @@ def main():
         total += cost
         transcript[name] = said
         secs = len(pcm) / 2 / 24000
-        ok = words(said) == words(text)
+        ok = words(said, args.idioma) == words(text, args.idioma)
         if not ok:
             diverged.append(name)
         print(f'{name}: {secs:5.2f}s  ${cost:.5f}  {"ok" if ok else "DIVERGIU do roteiro"}', flush=True)

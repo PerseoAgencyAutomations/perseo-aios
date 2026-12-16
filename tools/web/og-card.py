@@ -61,7 +61,7 @@ def main() -> None:
     claro, suave = clarear(a.cor_marca, 0.65), clarear(a.cor_marca, 0.45)
 
     x, y = 70, 150
-    # Nome de pessoa ("Mikaela Kanhena") passa do painel em 74px: encolhe até caber.
+    # Nome longo passa do painel em 74px: encolhe até caber.
     tam = 74
     while tam > 44 and d.textlength(a.claro + a.escuro, font=f_marca) > PANEL - x - 40:
         tam -= 2

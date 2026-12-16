@@ -11,6 +11,8 @@ Automação que roda não está provada. Ela tem que mudar um resultado de negó
 
 Vem depois do `automation-composer` (desenho) e do build.
 
+**Ainda sem código?** Rode os passos 1, 2 (como hipótese, sem número), 3 e 6 no papel, sobre o desenho. Grave a bateria no `DESIGN.md` e pare com status "não testado". Sem veredito: ele só sai depois do passo 4.
+
 ## 1 · Papel em uma frase
 
 Escreva: "Sem esta automação, **[quem]** sofre **[que erro caro]**". Depois separe dois erros:
@@ -31,23 +33,25 @@ Passe **as mesmas entradas** pelo jeito comum. Pelo menos um destes:
 
 Se nenhum resultado muda, a automação não tem papel: redesenhe ou corte. O que ela ganha do jeito comum vira o argumento de venda, medido.
 
-Exemplo, triagem de mensagens de uma clínica: a regex pegou 1 de 4 urgências; o modelo sozinho acertou sim ou não mas não sinalizou dúvida; a automação pôs as 9 mensagens no destino certo e mandou as duvidosas pra uma pessoa.
+Exemplo ilustrativo (os números mostram o formato, não são resultado a citar): numa triagem de mensagens de clínica, a regex pegou 1 de 4 urgências; o modelo sozinho acertou sim ou não mas não sinalizou dúvida; a automação pôs as 9 mensagens no destino certo e mandou as duvidosas pra uma pessoa.
+
+Ganho só vira argumento de venda depois de medido no passo 5. Antes disso, é hipótese.
 
 ## 3 · Bateria com o esperado escrito antes
 
 - Três tipos de caso: **normais**, **de fronteira** e **adversariais** (os que tentam enganar).
 - Vinte casos ou mais quando der. Três não provam nada.
-- Escreva o esperado de cada caso **antes de rodar**: `executar`, `não executar`, `pessoa`. Use `qualquer` só pra fronteira de verdade, e diga por quê.
+- Escreva o esperado de cada caso **antes de rodar**. Automação que decide: `executar`, `não executar`, `pessoa`. Automação que só encaminha (formulário → planilha e aviso): a saída exata esperada, como "1 linha com nome e telefone normalizado" ou "duplicata ignorada". Use `qualquer` só pra fronteira de verdade, e diga por quê.
 - Monte o **pior caso** de propósito: o agente foi enganado, o valor fica logo abaixo do limite, o texto não usa a palavra-chave.
 - Casos e rótulos escritos pelo modelo são do modelo. Quando o resultado depende do rótulo, o operador confere antes de publicar.
 
 ## 4 · Rode o código de produção
 
-- O mesmo nó, o mesmo modelo, o mesmo prompt, o mesmo limiar, a mesma regra. Copiar a lógica pro teste não vale.
+- O mesmo nó, o mesmo modelo, o mesmo prompt, o mesmo limiar, a mesma regra. Copiar a lógica pro teste não vale. Fluxo sem modelo: os mesmos nós, com as mesmas entradas.
 - **Valor padrão que a plataforma preenche:** o n8n preenche o padrão de cada parâmetro. Fora do n8n, o teste tem que passar o mesmo valor, senão aprova o que o fluxo barraria.
 - **Duas rodadas no mínimo.** Olhe quais casos mudaram de uma pra outra, não só o total.
 - O script de prova mora em `automations/<nome>/build/provar_*.py` (ou `.mjs`) e imprime as métricas do passo 5.
-- Chave de API pela ferramenta de segredo (`tools/segredo/`), nunca no chat.
+- Chave de API pela ferramenta de segredo (a cópia instalada em `/usr/local/lib/segredo/usar`, ver `tools/segredo/README.md`), nunca no chat.
 
 ## 5 · Métrica de negócio, não acurácia
 
@@ -56,7 +60,7 @@ Responda com número:
 - **Erro caro:** quantas vezes aconteceu? A meta quase sempre é zero.
 - **Segue sozinho:** quantos casos legítimos a automação resolve sem uma pessoa?
 - **Custo da cautela:** quantos casos foram pra uma pessoa sem precisar?
-- **Dinheiro:** custo por caso, lido da resposta da API (campo de uso ou custo), não estimado.
+- **Dinheiro:** custo por caso, lido da resposta da API (campo de uso ou custo), não estimado. Custo que a API não devolve (mensagem de WhatsApp, SMS): tabela de preço do fornecedor, com a data.
 
 ## 6 · Cada nó se paga
 
@@ -70,7 +74,7 @@ Cada achado vira corte ou uma linha explicando por que o nó fica.
 
 ## 7 · Prova no fluxo real
 
-Uma execução de verdade, lida pela API da plataforma. O resultado tem que bater com o teste. Se diverge, o teste mede outra coisa: volte ao passo 4.
+Uma execução de verdade, lida pela API da plataforma (no n8n, `GET /api/v1/executions/<id>?includeData=true`, com a chave pela ferramenta de segredo). O resultado tem que bater com o teste. Se diverge, o teste mede outra coisa: volte ao passo 4.
 
 ## 8 · Veredito
 

@@ -48,7 +48,9 @@ Antes de escrever, decida três coisas e escreva o porquê de cada uma:
 - **Gancho forte e verdadeiro:** o vídeo cumpre o que o gancho promete.
 - **Sem alegação sem lastro:** nada de "cura", "100% garantido" ou "resultado imediato".
 
-Nicho sensível (saúde, finanças, apostas): feche o criativo com uma linha de atenção de política.
+Nicho sensível (saúde humana ou animal, estética, finanças, apostas): feche o criativo com uma linha de atenção de política.
+
+Pessoa que aparece no vídeo (cliente, funcionário, tutor) assina autorização de uso de imagem antes de o anúncio rodar.
 
 ## 5 · Entrega
 
@@ -63,12 +65,12 @@ Nicho sensível (saúde, finanças, apostas): feche o criativo com uma linha de 
 - **Estilo:** UGC de celular, limpo, escuro, editorial etc.
 
 ### Copy
-- **3 ganchos, cada um com uma função:** direto, curioso, com número ou prova
+- **3 ganchos, cada um com uma função:** direto, curioso, com número ou prova. Sem número real do cliente, escreva `[número real: pedir ao cliente]` no lugar. Nunca invente.
 - **Legenda:** problema → consequência → solução → prova → chamada, com quebra de linha e pouco emoji
 - **Chamada:** uma, específica ("Chame no direct e peça o orçamento"), nunca "saiba mais"
 
 ### Plano de teste
-Uma variável por vez, cada teste com a hipótese que valida:
+Uma variável por vez, cada teste com a hipótese que valida. Verba pequena: teste só o gancho primeiro.
 - gancho A × B × C
 - visual: pessoa falando × produto × demonstração
 - ênfase: benefício × urgência × prova

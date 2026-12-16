@@ -11,7 +11,7 @@ Abra a resposta com `[⚡ Skill ativada: Automação / automation-composer]`.
 
 ## Fase 1 · Enquadrar
 
-Entenda o pedido antes de perguntar. Depois, pergunte só o que falta, uma coisa por vez:
+Entenda o pedido antes de perguntar. Depois, pergunte só o que falta, uma coisa por vez. **Sem resposta:** assuma o mais provável, escreva a suposição numa linha e siga. O que mexe com dinheiro, cliente ou publicação espera a resposta. Suposição vai pro §1 marcada como tal.
 
 - **Objetivo** em uma frase: que dor some?
 - **Gatilho:** agenda, webhook, evento de outro sistema, manual
@@ -39,7 +39,7 @@ Por passo do mapa, escolha nesta ordem:
 
 > nó nativo do n8n > nó da comunidade > HTTP Request > serviço externo
 
-Pesquise na documentação oficial e registre:
+Pesquise na documentação oficial e registre. Sem acesso à documentação nesta sessão, deixe tipo, custo e limite em branco com `⚠️ não pesquisado`: preencher de memória é o erro que esta fase existe pra evitar.
 
 | Passo | Ferramenta | Tipo de nó | Autenticação | Custo por unidade | Limite / pegadinha | Conferido? |
 |---|---|---|---|---|---|---|
@@ -79,14 +79,18 @@ Confira que o XML abre (`python3 -c "import xml.dom.minidom,sys; xml.dom.minidom
 | # | Nó | `type` | recurso / operação | Parâmetros-chave | Credencial | typeVersion | Conferido? |
 |---|---|---|---|---|---|---|---|
 
-Só preencha `type`, `typeVersion` e parâmetros de nó que existe de verdade: pesquisado na documentação do n8n ou no código-fonte. O que não deu pra conferir fica `⚠️` com nota.
+Esta tabela sai como **rascunho**: ela só vira especificação depois que o operador aprova o fluxograma e confere os nós (passos 5 e 6 do SOP-05). Só preencha `type`, `typeVersion` e parâmetros de nó pesquisado na documentação do n8n ou no código-fonte. O que não deu pra conferir fica em branco, com `⚠️` e nota.
 
 ## Fase 6 · Escrever e devolver
 
 Escreva `automations/<nome>/DESIGN.md` a partir de `automations/_TEMPLATE/DESIGN.md`, com `STATUS: rascunho`. Termine assim:
 
 > Desenho pronto em `automations/<nome>/DESIGN.md` e `flow.drawio`.
-> Próximo: (1) abra o `flow.drawio` e ajuste; (2) confira os nós da lista §3; (3) me avise, e aí eu escrevo o `workflow.json` a partir da especificação.
+> Próximo: (1) abra o `flow.drawio` e ajuste; (2) confira os nós da lista §3; (3) me avise, e aí eu atualizo o §4 com o que você conferiu e só então escrevo o `workflow.json`.
+
+Nó que a conferência mostrou diferente volta pro §3 e pro §4 antes do código. Se mudou o fluxo, o `flow.drawio` muda junto.
+
+Pedido só de ideia ("me mostra como seria"): descreva as fases na conversa, sem gravar arquivo.
 
 Depois do build, a automação passa pela `automation-proof` antes de ser dada como pronta.
 

@@ -59,11 +59,12 @@ Vídeo vertical: `VIEWPORT=1080x1920` antes do comando de render, lint ou print.
 |---|---|
 | `bin/render.mjs cena.html saida/ [fps] [dur]` | PNG por quadro. `TRANSPARENT=1` gera com alfa, pra sobrepor a outro vídeo. Na pasta de saída, apaga só quadros antigos |
 | `bin/shot.mjs pagina.html [--at 4.2]` | um PNG do quadro. Serve pra capa e miniatura |
-| `bin/preview.mjs cena.html [--audio x.wav]` | servidor local com barra de tempo. Espaço toca, setas andam um quadro |
+| `bin/preview.mjs cena.html [--audio x.wav]` | servidor só em 127.0.0.1, com barra de tempo. Espaço toca, setas andam um quadro |
 | `bin/lint.mjs cena.html [--step 0.25]` | acusa texto fora da tela, texto cortado e sobreposição, ao longo do tempo |
-| `bin/narrate.py falas.json saida/` | narração pelo OpenRouter; compara o que foi dito com o roteiro e sai com erro se divergir |
+| `bin/narrate.py falas.json saida/ [--idioma pt]` | narração pelo OpenRouter; compara o que foi dito com o roteiro (número escrito em algarismo ou por extenso conta igual) e sai com erro se divergir. `--only 03` regrava uma fala, `--retomar` continua de onde parou |
 | `bin/captions.py falas.json audio/ saida.js` | legenda alinhada às pausas da fala |
-| `bin/check_narration.py falas.json audio/` | ouve o áudio de novo com faster-whisper e lista as falas que fugiram do roteiro |
+| `bin/check_narration.py falas.json audio/ [--idioma pt]` | ouve o áudio de novo com faster-whisper e lista as falas que fugiram do roteiro |
+| `bin/texto.py` | normalização usada pelos dois acima: sem acento, sem pontuação, número por extenso |
 
 ## Duas armadilhas
 

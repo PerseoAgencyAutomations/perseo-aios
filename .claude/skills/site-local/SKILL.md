@@ -11,7 +11,7 @@ Site de negócio local tem um trabalho: fazer quem achou o negócio no Google li
 
 ## 1 · Base do negócio
 
-Antes de qualquer HTML, escreva `clients/<nome>/base.json` (fora do git):
+Antes de qualquer HTML, escreva `clients/<nome>/base.json`. A pasta `clients/` fica fora do git e não vem no clone: crie na primeira vez.
 
 ```json
 {
@@ -20,15 +20,24 @@ Antes de qualquer HTML, escreva `clients/<nome>/base.json` (fora do git):
   "servicos": [{"nome": "", "linha": "", "preco": "a partir de R$ 0"}],
   "area_atendida": [], "pagamento": [], "diferenciais": [],
   "avaliacao": {"nota": null, "quantidade": null, "fonte": "Perfil da Empresa no Google, AAAA-MM-DD"},
+  "como_funciona": ["", "", ""], "depoimentos": [{"texto": "", "autor": "", "autorizado": false}],
+  "whatsapp_texto": "Oi! Vim pelo site e quero agendar.",
+  "registro_profissional": "", "redes": {"instagram": ""},
   "fotos": [], "cores": {"marca": "", "escura": "", "destaque": ""}
 }
 ```
 
 - Fonte de cada campo: perfil público do Google, site antigo, ou o próprio dono. Campo sem fonte fica vazio, não inventado.
 - Prévia de venda usa só dado público. Entrega usa o que o dono confirmou.
+- **Demonstração** (portfólio, teste, negócio inventado): marque `"_ficticio": true` na base e escreva "(fictício)" em todo dado inventado. Nunca use nome ou endereço de negócio real numa demonstração.
+- **Profissão regulada** (veterinário, médico, dentista, psicólogo, advogado): o conselho exige nome e registro do responsável técnico, e restringe preço, foto de antes e depois e promessa de resultado. Confira a regra do conselho antes de publicar.
 - A mesma base alimenta o site e o atendimento automático, se houver. Preço mudou, muda num lugar só.
 
 ## 2 · Estrutura da página
+
+Não existe gerador de página neste módulo: escreva o HTML (ou o projeto na pilha que o operador usa) lendo a base. Repetiu o mesmo nicho três vezes, transforme em modelo.
+
+Prévia de venda: `<meta name="robots" content="noindex">` no `<head>` desde o primeiro arquivo.
 
 Uma rolagem, nesta ordem:
 
@@ -51,6 +60,7 @@ No celular, o botão de WhatsApp fica visível na primeira tela. Telefone sempre
 
 ```bash
 node tools/web/checa-site.mjs https://endereco-do-site --local
+node tools/web/checa-site.mjs site/index.html --local      # antes de publicar
 ```
 
 Zero falha. Os avisos, um por um: conserte ou diga por que fica. Depois, leia a página de cima a baixo no celular de verdade.
@@ -62,4 +72,4 @@ Pra auditoria visual e ajuste de layout, chame a `web-designer`.
 - Nada de nota, número de clientes ou "anos de experiência" sem fonte.
 - Depoimento só com permissão de quem escreveu.
 - Senha do cliente nunca entra em arquivo nem no chat. Acesso é concedido na conta dele.
-- Prévia publicada pra venda: endereço não indexável (`<meta name="robots" content="noindex">`) até o dono aprovar.
+- Prévia publicada pra venda continua com `noindex` até o dono aprovar.

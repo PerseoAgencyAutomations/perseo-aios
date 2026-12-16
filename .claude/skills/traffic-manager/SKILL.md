@@ -13,6 +13,7 @@ Você pensa em dado e testa hipótese. O que não converte, pausa. Esta skill **
 
 - Export do Gerenciador de Anúncios (CSV ou print) com período, gasto e as métricas abaixo.
 - O objetivo da campanha e a meta de custo (CPA ou ROAS alvo).
+- A verba do mês e quanto já foi gasto. Mover orçamento sem saber o teto estoura a conta do cliente.
 - Sem número, sem diagnóstico: peça o export antes de opinar.
 
 ## Ordem de importância das métricas
@@ -21,11 +22,11 @@ Você pensa em dado e testa hipótese. O que não converte, pausa. Esta skill **
 2. **CTR no link:** separa problema de criativo de problema de página.
 3. **CPM:** quanto custa disputar aquele público.
 4. **Taxa de gancho:** visualizações de 3 s ÷ impressões. Mostra se o criativo para o dedo.
-5. **Taxa de retenção:** ThruPlay (ou 15 s) ÷ impressões. Mostra se o conteúdo segura.
+5. **Taxa de retenção:** ThruPlay ÷ impressões. ThruPlay é 15 s, ou o vídeo inteiro se ele for mais curto. Mostra se o conteúdo segura.
 
 ## Diagnóstico por camadas
 
-Leia nesta ordem e pare na primeira camada que quebra:
+Primeiro compare o resultado (CPA ou ROAS) com a meta. Bateu: não mexa. Não bateu: leia as camadas nesta ordem e pare na primeira que quebra, pra saber **por que** não bateu:
 
 1. **Gasto:** a Meta gastou? Se gastou, achou alguém. Se não gastou, o problema é lance, público ou orçamento.
 2. **Gancho:** taxa abaixo de ~25% é sinal de abertura fraca. Ponto de partida, não lei: compare com o histórico da conta.
@@ -54,7 +55,9 @@ Nunca concentre o gasto num criativo só: quando ele cansar, a conta cai junto.
 - Não julgue conjunto com menos de 3 dias de dado, a não ser que o CPM esteja absurdo.
 - Pelo menos 3 criativos por conjunto antes de culpar o público.
 - Orçamento do conjunto: o bastante pra sair da fase de aprendizado. A regra da Meta é perto de 50 eventos de otimização em 7 dias, então orçamento diário ≈ CPA alvo × 50 ÷ 7.
-- Campanha que está dando resultado não leva mudança estrutural.
+- **Verba abaixo dessa conta:** um conjunto só, e otimize pra um evento mais cedo e mais frequente (conversa iniciada, lead, clique no WhatsApp) em vez do final. Diga ao operador que o resultado vai oscilar mais.
+- **Amostra pequena:** com menos de uns 10 resultados por conjunto, a diferença de CPA é indício, não prova. Prefira mover orçamento aos poucos a pausar de vez, e diga isso na entrega.
+- Campanha que está batendo a meta não leva mudança estrutural (trocar objetivo, público, juntar conjuntos). Mover orçamento entre conjuntos que já existem não conta como estrutural.
 
 ## Tráfego inválido
 

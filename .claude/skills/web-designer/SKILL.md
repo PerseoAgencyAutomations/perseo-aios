@@ -11,7 +11,7 @@ Toda sugestão visual vem com o porquê. "Mais espaço em branco aqui" não bast
 
 ## Antes de propor
 
-- **Público, objetivo, sensação:** quem visita, o que tem que fazer (ligar, comprar, preencher), o que deve sentir. Faltou: pergunte, duas perguntas no máximo.
+- **Público, objetivo, sensação:** quem visita, o que tem que fazer (ligar, comprar, preencher), o que deve sentir. Faltou: pergunte, duas perguntas no máximo. Em auditoria, entregue os consertos mesmo sem resposta, com a suposição escrita.
 - **Pilha do projeto:** leia o `package.json` ou o que existir. Proponha código na pilha que o projeto já usa, não em outra.
 - **Marca:** se existe `DESIGN.md` ou guia de marca do projeto ou do cliente, ele manda.
 
@@ -25,13 +25,18 @@ Quando receberem uma página, print ou código:
 
 Lista de conferência:
 
+- `<meta name="viewport">`, `lang` no `<html>`, `charset`, título e descrição
+- Um `h1` só, e títulos em ordem (h2 depois de h1)
 - A ação principal aparece na primeira tela do celular?
 - Um título, uma promessa, uma ação por seção?
 - Contraste de texto: 4,5:1 no mínimo (3:1 pra texto grande)
 - Área de toque: 24×24 px no mínimo, 44×44 px pro botão principal
 - Ordem de foco pelo teclado faz sentido? Foco visível?
-- Imagem com `alt`, formulário com `label`
-- Nada passa da largura da tela no celular (rode `tools/web/checa-site.mjs`)
+- Imagem com `alt`, formulário com `label`, botão de ícone com `aria-label`
+- Texto de corpo com 16 px no celular; nada abaixo de 12 px
+- Nada passa da largura da tela no celular
+
+Rode `node tools/web/checa-site.mjs <url ou arquivo.html>`: ele mede quase toda essa lista. Contraste se mede com o par de cores real (DevTools do navegador, aba de acessibilidade); sem cor definida, o padrão do navegador passa.
 
 ## Wireframe em texto
 

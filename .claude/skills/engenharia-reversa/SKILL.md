@@ -14,15 +14,16 @@ Você abre o produto em camadas até saber o que cada parte faz, quanto custa e 
 - **Só o que é público ou o que você tem direito de usar:** produto comprado, página aberta, código recebido com permissão, documento público (patente, certificação, manual).
 - **Não contorne proteção:** login alheio, DRM, ofuscação, limite de acesso. Termos de uso que proíbem raspagem valem.
 - **Função se estuda, expressão não se copia:** a ideia e o jeito de resolver são livres; marca, texto, arte e código do outro não entram na sua versão.
-- **Produto físico:** antes de fabricar, busque patente ativa da função central (Google Patents). Achou: anote e pare pra decidir.
+- **Produto físico:** antes de fabricar, busque patente ativa da função central (Google Patents). Achou: anote e pare pra decidir. Pra vender no Brasil, veja se a categoria exige certificação (Inmetro pra produto elétrico, Anatel pra rádio e Wi-Fi).
+- **Avaliação de marketplace:** ler e citar na mão está liberado. Raspar em massa depende dos termos do site.
 
 ## 1 · Enquadrar
 
-- **O quê:** nome, link, foto ou pasta do produto.
+- **O quê:** nome, link, foto ou pasta do produto. Produto na mão (dá pra abrir e medir) ou só o anúncio (foto, descrição, avaliações)? Só o anúncio limita a trilha ao que é visível de fora: diga isso no documento.
 - **Por quê:** fazer um igual melhor, vender contra, aprender, ou herdar e manter.
 - **Até onde:** só entender, ou sair com o desenho da sua versão?
 
-Escolha o tipo e siga a trilha dele.
+Escolha o tipo e siga a trilha dele. **Sem resposta:** assuma o mais provável, escreva a suposição numa linha e siga. O que mexe com dinheiro, cliente ou publicação espera a resposta.
 
 ## 2 · Trilhas
 
@@ -65,8 +66,9 @@ Toda afirmação do documento leva uma marca:
 - **visto:** está na foto, no código, na página (com link ou `arquivo:linha`)
 - **medido:** você rodou, cronometrou, pesou, pagou
 - **deduzido:** raciocínio a partir do visto; diga de quê
+- **a conferir:** não deu pra ver nem medir agora (sem acesso, sem o produto). Fica sem número e vira pendência no fim do documento
 
-Número sem marca não entra. Preço e custo dizem a data da consulta.
+Número sem marca não entra. Número "a conferir" não existe: deixe o campo vazio. Preço e custo dizem a data da consulta.
 
 ## 4 · Entrega
 

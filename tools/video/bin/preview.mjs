@@ -111,7 +111,7 @@ const BAR = (audioSrc) => `
 const server = http.createServer((req, res) => {
 	const url = new URL(req.url, 'http://localhost');
 	const file = path.join(root, decodeURIComponent(url.pathname));
-	if (!file.startsWith(root) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
+	if (!(file === root || file.startsWith(root + path.sep)) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
 		res.writeHead(404).end('não encontrei ' + url.pathname);
 		return;
 	}
@@ -125,7 +125,7 @@ const server = http.createServer((req, res) => {
 	res.writeHead(200, { 'content-type': type, 'cache-control': 'no-store' }).end(fs.readFileSync(file));
 });
 
-server.listen(port, () => {
+server.listen(port, '127.0.0.1', () => {
 	const rel = path.relative(root, scene).split(path.sep).map(encodeURIComponent).join('/');
 	const url = `http://localhost:${port}/${rel}`;
 	console.log(`preview em ${url}`);

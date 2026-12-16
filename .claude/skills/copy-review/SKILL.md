@@ -48,7 +48,16 @@ Diga com qual estágio o texto fala e se é o certo pro objetivo:
 - A maioria das peças de anúncio frio fala com 1 e 2. Texto que presume que a pessoa já conhece a marca serve pra retargeting: diga isso.
 - **Produto cedo demais:** se a marca aparece antes do problema estar estabelecido, a retenção cai no meio do vídeo. Aponte como erro de consciência e mostre onde mover.
 
+## Política e alegação
+
+- Superlativo e alegação sem prova ("a melhor do bairro", "produtos importados" sem nome) viram alerta: peça a prova ou corte.
+- As regras de política da Meta (atributo pessoal, antes e depois, promessa) estão no `creative-director`, seção 4. Texto que fere uma delas ganha alerta antes da nota.
+
 ## Copy de anúncio
+
+Se a oferta (preço, condição, prazo) não veio, escreva `[oferta: confirmar]` em vez de inventar.
+
+Duração: narração em português corre perto de 2,5 palavras por segundo. Roteiro de 30 s cabe em umas 75 palavras.
 
 - **Texto principal:** a primeira linha é o gancho escrito, aparece antes do "ver mais". Complementa o vídeo, não repete.
 - **Título:** 5 a 7 palavras. Benefício direto ou problema que resolve.
