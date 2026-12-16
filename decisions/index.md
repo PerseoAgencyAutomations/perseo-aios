@@ -1,0 +1,8 @@
+# Índice de decisões
+
+> Uma linha por entrada de `log.md`, mais recente primeiro. O log continua append-only e é o texto completo.
+> Coluna Estado é manual: em branco = vigente até alguém marcar. Regenerar com `python3 tools/decisions-index.py`.
+
+| Data | Decisão | Linha | Estado |
+|---|---|---|---|
+| 2026-12-15 | O núcleo sai sozinho e os módulos vêm depois | [log.md:23](log.md#L23) |  |

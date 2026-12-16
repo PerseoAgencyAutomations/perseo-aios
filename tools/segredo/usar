@@ -1,0 +1,419 @@
+#!/usr/bin/python3 -I
+"""Usa um segredo de secrets/ num comando, sem o Claude ver o valor.
+
+Uso:  tools/segredo/usar NOME [--var VAR] [--motivo TEXTO] [--timeout S] [--home-real] -- comando args...
+
+NOME é um arquivo em secrets/ (o conteúdo inteiro é o valor) ou ARQUIVO:CHAVE
+(linha CHAVE=valor dentro do arquivo, estilo .env).
+O valor vai só pro comando, na variável de ambiente VAR (padrão: CHAVE, ou o
+nome do arquivo em maiúsculas). O comando roda sem shell: pra usar a variável
+dentro de argumento, chame `bash -c '... "$VAR" ...'`.
+
+Com JANELA = True (padrão), cada uso abre uma janela com o comando exato e os botões
+"Permitir esta vez" e "Negar", e sem o clique nada roda e nada é lido. Com JANELA = False o
+comando roda direto e só fica o registro em usos.log.
+O comando roda com ambiente limpo (PATH do sistema, sem variável herdada de quem
+chamou) e com HOME numa pasta vazia temporária, pra não ler ~/.curlrc, ~/.gitconfig
+e afins. --home-real usa a sua pasta pessoal e a janela avisa. O programa aparece
+na janela pelo caminho completo. Programa fora de uma lista curta (curl, jq, echo...)
+ou interpretador rodando arquivo ganha aviso na janela.
+A saída volta com o valor trocado por [SEGREDO]. A redação é rede de segurança,
+não garantia.
+
+Limites (ver tools/segredo/README.md): o comando que recebe o valor pode guardá-lo;
+a trava real é o operador ler o comando antes de clicar em Permitir. Não protege contra
+outro programa rodando como o mesmo usuário, nem contra quem lê teclado no X11.
+
+Modo de teste: SEGREDO_TESTE_DIR aponta outra pasta, fora de secrets/. Ali só vale
+segredo que começa com "FALSO-", então o modo de teste nunca entrega segredo real.
+"""
+import base64
+import datetime as dt
+import fcntl
+import html
+import json
+import os
+import pwd
+import re
+import shlex
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import unicodedata
+import urllib.parse
+
+# Pasta do seu AIOS. Edite antes do `sudo install`: a cópia de root não aceita mudar isso por variável.
+REPO = "/caminho/do/seu/aios"
+CASA = pwd.getpwuid(os.getuid()).pw_dir
+ESTADO = os.path.join(CASA, ".local/state/segredo")
+ZENITY = "/usr/bin/zenity"
+PATH_FIXO = "/usr/local/bin:/usr/bin:/bin"
+# Janela de Permitir a cada uso. False tira o clique: qualquer comando do Claude usa qualquer chave,
+# e o que sobra é a saída sem o valor e o log. Mudou? Rode o sudo install de novo.
+JANELA = True
+TRAVA_FALHAS, TRAVA_JANELA = 3, 600
+MAX_COMANDO = 1200
+VAR_PROIBIDA = {"PATH", "HOME", "SHELL", "USER", "PWD", "IFS", "ENV", "BASH_ENV", "PROMPT_COMMAND",
+                "LD_PRELOAD", "LD_LIBRARY_PATH", "LD_AUDIT", "PYTHONPATH", "PYTHONSTARTUP",
+                "PYTHONHOME", "NODE_OPTIONS", "PERL5LIB", "RUBYOPT", "DISPLAY", "XAUTHORITY",
+                "LANG", "LC_ALL", "TERM", "TZ", "LOGNAME"}
+UID = os.getuid()
+DISPLAY_FIXO = ":0"
+SEM_AVISO = {"curl", "jq", "printf", "echo", "true", "base64", "cat", "head", "tail", "sha256sum"}
+CODIGO_INLINE = {"bash": ["-c"], "sh": ["-c"], "dash": ["-c"], "zsh": ["-c"],
+                 "python": ["-I", "-c"], "perl": ["-e"], "ruby": ["-e"]}
+MAX_VAR, MAX_PASTA = 64, 300
+NOME_OK = re.compile(r"[A-Za-z0-9_-][A-Za-z0-9._-]*(:[A-Za-z_][A-Za-z0-9_]*)?")
+VAR_OK = re.compile(r"[A-Z_][A-Z0-9_]*")
+EXIT_NEGADO = 77
+
+
+class Negado(Exception):
+    pass
+
+
+class Recusa(Negado):
+    """O operador negou ou não respondeu: conta na trava."""
+
+
+def secrets_real():
+    return os.path.realpath(os.path.join(REPO, "secrets"))
+
+
+def base_dir():
+    teste = os.environ.get("SEGREDO_TESTE_DIR")
+    if not teste:
+        return secrets_real(), False
+    t, real = os.path.realpath(teste), secrets_real()
+    if t == real or t.startswith(real + os.sep) or real.startswith(t + os.sep):
+        raise Negado("SEGREDO_TESTE_DIR não pode ser, conter ou ficar dentro de secrets/")
+    return t, True
+
+
+def parse_args(argv):
+    if "--" not in argv:
+        raise Negado("falta o -- antes do comando")
+    i = argv.index("--")
+    opts, cmd = argv[:i], argv[i + 1:]
+    if not cmd or not cmd[0]:
+        raise Negado("comando vazio")
+    if not opts:
+        raise Negado("falta o NOME do segredo")
+    nome, var, motivo, timeout, home_real = opts[0], None, "", 300, False
+    resto = opts[1:]
+    while resto:
+        k = resto.pop(0)
+        if k == "--home-real":
+            home_real = True
+            continue
+        if not resto:
+            raise Negado(f"opção sem valor: {k}")
+        v = resto.pop(0)
+        if k == "--var":
+            var = v
+        elif k == "--motivo":
+            motivo = v
+        elif k == "--timeout":
+            timeout = int(v)
+        else:
+            raise Negado(f"opção desconhecida: {k}")
+    if not NOME_OK.fullmatch(nome) or ".." in nome.split(":")[0]:
+        raise Negado("NOME inválido: use só o nome do arquivo em secrets/, sem barra")
+    arquivo, _, chave = nome.partition(":")
+    if var is None:
+        var = chave or re.sub(r"[^A-Z0-9_]", "_", arquivo.upper())
+    if len(var) > MAX_VAR or not VAR_OK.fullmatch(var) or var in VAR_PROIBIDA:
+        raise Negado(f"VAR inválida ou proibida: {var}")
+    if not 1 <= timeout <= 3600:
+        raise Negado("timeout fora de 1 a 3600 s")
+    if len(motivo) > 300:
+        raise Negado("motivo longo demais (máximo 300 caracteres)")
+    if len(nome) > 128:
+        raise Negado("NOME longo demais")
+    return {"nome": nome, "arquivo": arquivo, "chave": chave, "var": var, "motivo": motivo,
+            "timeout": timeout, "cmd": list(cmd), "home_real": home_real}
+
+
+def resolve_programa(cmd0, cwd):
+    """O que roda é o que aparece: caminho completo, achado no PATH fixo ou relativo à pasta."""
+    if "/" in cmd0:
+        p = os.path.abspath(os.path.join(cwd, cmd0))
+    else:
+        achado = shutil.which(cmd0, path=PATH_FIXO)
+        if not achado:
+            raise Negado(f"programa {cmd0} não está no PATH do sistema ({PATH_FIXO}); passe o caminho")
+        p = os.path.abspath(achado)
+    if not (os.path.isfile(p) and os.access(p, os.X_OK)):
+        raise Negado(f"programa não executável: {p}")
+    return p
+
+
+def avisos(cmd, home_real=False):
+    """Avisa por padrão. Só não avisa programa da lista curta ou código inline de interpretador."""
+    av = []
+    prog = os.path.basename(cmd[0])
+    if not cmd[0].startswith(("/usr/", "/bin/")):
+        av.append("o programa fica fora das pastas do sistema")
+    base = re.sub(r"[0-9.]+$", "", prog)
+    inline = CODIGO_INLINE.get(base)
+    if inline and len(cmd) > len(inline) + 1 and cmd[1:1 + len(inline)] == inline:
+        pass
+    elif base not in SEM_AVISO:
+        av.append(f"{prog} pode rodar código ou configuração de arquivo que não aparece aqui")
+    if home_real:
+        av.append("usa a sua pasta pessoal: configurações como ~/.curlrc, ~/.gitconfig e ~/.ssh/config entram")
+    return av
+
+
+def visivel(s):
+    """Texto seguro pra janela: barra invertida dobrada (zenity aplica g_strcompress),
+    controle, quebra de linha, bidi e caractere invisível viram código visível."""
+    out = []
+    for ch in s:
+        cat = unicodedata.category(ch)
+        if ch == "\\":
+            out.append("\\\\")
+        elif cat.startswith("C") or cat in ("Zl", "Zp") or (cat == "Zs" and ch != " "):
+            out.append(f"⟦U+{ord(ch):04X}⟧")
+        else:
+            out.append(ch)
+    return html.escape("".join(out), quote=False)
+
+
+def caminho_seguro(base, arquivo):
+    p = os.path.realpath(os.path.join(base, arquivo))
+    if not p.startswith(base + os.sep):
+        raise Negado("o segredo fica fora da pasta de segredos")
+    if not os.path.isfile(p):
+        raise Negado(f"segredo não encontrado: {arquivo}")
+    return p
+
+
+def ler_valor(caminho, chave):
+    try:
+        txt = open(caminho, encoding="utf-8").read()
+    except (UnicodeDecodeError, OSError):
+        raise Negado("não deu pra ler o segredo como texto")
+    if not chave:
+        valor = txt.strip()
+    else:
+        valor = None
+        for linha in txt.splitlines():
+            m = re.match(r"^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*?)\s*$", linha)
+            if m and m.group(1) == chave:
+                v = m.group(2)
+                if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+                    v = v[1:-1]
+                valor = v
+        if valor is None:
+            raise Negado(f"chave {chave} não está no arquivo")
+    if not valor:
+        raise Negado("segredo vazio")
+    if "\0" in valor:
+        raise Negado("segredo com byte nulo não vai em variável de ambiente")
+    return valor
+
+
+def variantes(valor):
+    b = valor.encode()
+    vs = {valor, urllib.parse.quote(valor, safe=""), urllib.parse.quote_plus(valor),
+          json.dumps(valor)[1:-1], b.hex(), b.hex().upper()}
+    vs.update(l.strip() for l in valor.splitlines() if len(l.strip()) >= 6)
+    for enc in (base64.b64encode, base64.urlsafe_b64encode):
+        for k in range(3):
+            s = enc(bytes(k) + b).decode().rstrip("=")
+            vs.add(s if k == 0 else s[4:])
+            vs.add(s[:-3] if k == 0 else s[4:-3])
+    return sorted((v for v in vs if len(v) >= 6), key=len, reverse=True)
+
+
+def redigir(txt, valor):
+    for v in variantes(valor):
+        txt = txt.replace(v, "[SEGREDO]")
+    return txt
+
+
+def falhas_recentes(agora):
+    try:
+        ts = json.load(open(os.path.join(ESTADO, "falhas.json")))
+    except Exception:
+        ts = []
+    return [t for t in ts if agora - t < TRAVA_JANELA]
+
+
+def grava_falha(agora):
+    ts = falhas_recentes(agora) + [agora]
+    tmp = os.path.join(ESTADO, "falhas.json.tmp")
+    json.dump(ts, open(tmp, "w"))
+    os.replace(tmp, os.path.join(ESTADO, "falhas.json"))
+
+
+def pasta_atual():
+    try:
+        return os.getcwd()
+    except OSError:
+        return "?"
+
+
+def registra(a, resultado, codigo=None):
+    try:
+        os.makedirs(ESTADO, exist_ok=True)
+        linha = {"quando": dt.datetime.now().isoformat(timespec="seconds"), "segredo": a["nome"],
+                 "var": a["var"], "pasta": pasta_atual(), "comando": shlex.join(a["cmd"]),
+                 "motivo": a["motivo"], "resultado": resultado, "codigo": codigo}
+        with open(os.path.join(ESTADO, "usos.log"), "a", encoding="utf-8") as f:
+            f.write(json.dumps(linha, ensure_ascii=False) + "\n")
+    except Exception:
+        print("segredo/usar: não consegui gravar o log de uso", file=sys.stderr)
+
+
+def env_janela(casa_vazia):
+    """Nada vem de quem chama: a janela vai sempre pra tela da sessão do operador,
+    sem tema nem configuração de GTK que alguém possa ter gravado na pasta pessoal."""
+    return {"DISPLAY": DISPLAY_FIXO, "XAUTHORITY": os.path.join(CASA, ".Xauthority"),
+            "DBUS_SESSION_BUS_ADDRESS": f"unix:path=/run/user/{UID}/bus",
+            "XDG_RUNTIME_DIR": f"/run/user/{UID}", "LANG": "C.UTF-8", "PATH": PATH_FIXO,
+            "HOME": casa_vazia, "XDG_CONFIG_HOME": os.path.join(casa_vazia, ".config"),
+            "XDG_DATA_HOME": os.path.join(casa_vazia, ".local/share"), "GSETTINGS_BACKEND": "memory"}
+
+
+def env_comando(var, valor, home):
+    return {"PATH": PATH_FIXO, "HOME": home, "USER": pwd.getpwuid(UID).pw_name,
+            "LANG": "C.UTF-8", "TERM": "dumb", var: valor}
+
+
+def montar_texto(a, teste):
+    titulo = "TESTE: segredo pedido pelo Claude" if teste else "Segredo pedido pelo Claude"
+    comando = visivel(shlex.join(a["cmd"]))
+    if len(comando) > MAX_COMANDO:
+        raise Negado(f"comando longo demais pra mostrar inteiro na janela (máximo {MAX_COMANDO}); "
+                     "ponha num script e peça o uso do script")
+    pasta = pasta_atual()
+    if len(pasta) > MAX_PASTA:
+        raise Negado(f"pasta atual com caminho longo demais pra janela (máximo {MAX_PASTA})")
+    texto = (f"O Claude quer usar o segredo <b>{visivel(a['nome'])}</b> "
+             f"(vai pro comando como ${visivel(a['var'])}).\n")
+    for av in avisos(a["cmd"], a["home_real"]):
+        texto += f"\n<b>Atenção:</b> {visivel(av)}."
+    texto += (f"\n\n<b>Comando exato:</b>\n<tt>{comando}</tt>\n\n"
+              f"<b>Pasta:</b> {visivel(pasta)}\n"
+              f"<b>Motivo:</b> {visivel(a['motivo'] or '(não informado)')}")
+    texto += ("\n\nLeia o comando. O que recebe o segredo pode guardá-lo.\n"
+              "Clique em Permitir esta vez pra liberar. Negar não roda nada.")
+    return titulo, texto
+
+
+def janela(titulo, texto):
+    try:
+        with tempfile.TemporaryDirectory(dir="/tmp", prefix="segredo-janela-") as casa_vazia:
+            r = subprocess.run([ZENITY, "--question", "--title", titulo, "--text", texto,
+                                "--width", "680", "--timeout", "180", "--ok-label", "Permitir esta vez",
+                                "--cancel-label", "Negar", "--default-cancel"],
+                               capture_output=True, text=True, env=env_janela(casa_vazia))
+    except FileNotFoundError:
+        raise Negado(f"{ZENITY} não existe; sem janela, sem uso")
+    if r.returncode == 5:
+        raise Recusa("sem resposta do operador em 180 s")
+    # só a falha de abrir a tela fica fora da trava; Negar com aviso qualquer do GTK conta
+    if r.returncode != 0 and "cannot open display" in r.stderr.lower():
+        raise Negado("a janela não abriu na tela (erro de display, não conta na trava)")
+    if r.returncode != 0:
+        raise Recusa("o operador negou")
+
+
+def pedir_ok(a, teste):
+    janela(*montar_texto(a, teste))
+
+
+def aprovar(a):
+    """Valida e, com JANELA ligada, mostra a janela (uma por vez) e só volta se o operador clicou
+    em Permitir. Devolve o caminho do segredo."""
+    base, teste = base_dir()
+    caminho = caminho_seguro(base, a["arquivo"])
+    a["cmd"][0] = resolve_programa(a["cmd"][0], pasta_atual())
+    if not JANELA:
+        return caminho, teste
+    os.makedirs(ESTADO, exist_ok=True)
+    with open(os.path.join(ESTADO, "trava.lock"), "w") as trava:
+        try:
+            fcntl.flock(trava, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise Negado("já tem um pedido de segredo aberto na tela; espere ele fechar")
+        agora = dt.datetime.now().timestamp()
+        if len(falhas_recentes(agora)) >= TRAVA_FALHAS:
+            raise Negado("travado por 10 min depois de 3 recusas (negar ou sem resposta)")
+        try:
+            pedir_ok(a, teste)
+        except Recusa:
+            grava_falha(agora)
+            raise
+    return caminho, teste
+
+
+def rodar(a, valor):
+    with tempfile.TemporaryDirectory(dir="/tmp", prefix="segredo-home-") as casa_vazia:
+        home = CASA if a["home_real"] else casa_vazia
+        p = subprocess.Popen(a["cmd"], env=env_comando(a["var"], valor, home), stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True, errors="replace", start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=a["timeout"])
+            return p.returncode, out, err, False
+        except subprocess.TimeoutExpired:
+            try:
+                os.killpg(p.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+            try:
+                out, err = p.communicate(timeout=5)
+            except subprocess.TimeoutExpired:
+                p.kill()
+                for f in (p.stdout, p.stderr):
+                    f.close()
+                out, err = "", "(saída perdida: um processo filho escapou do grupo e segurou a saída)"
+            return 124, out, err, True
+
+
+CARGA = ("LD_PRELOAD", "LD_AUDIT", "LD_LIBRARY_PATH")
+
+
+def main(argv):
+    if any(os.environ.get(k) for k in CARGA):
+        print("segredo/usar: negado: chamado com LD_PRELOAD, LD_AUDIT ou LD_LIBRARY_PATH", file=sys.stderr)
+        return EXIT_NEGADO
+    try:
+        a = parse_args(argv)
+    except (Negado, ValueError) as e:
+        print(f"segredo/usar: {e}", file=sys.stderr)
+        return 2
+    try:
+        caminho, teste = aprovar(a)
+        valor = ler_valor(caminho, a["chave"])
+        if teste and not valor.startswith("FALSO-"):
+            raise Negado("modo de teste só aceita segredo que começa com FALSO-")
+    except Negado as e:
+        registra(a, f"negado: {e}")
+        print(f"segredo/usar: negado: {e}", file=sys.stderr)
+        return EXIT_NEGADO
+    except Exception as e:
+        registra(a, f"erro antes de rodar: {e.__class__.__name__}")
+        print(f"segredo/usar: erro antes de rodar ({e.__class__.__name__})", file=sys.stderr)
+        return EXIT_NEGADO
+    try:
+        codigo, out, err, estourou = rodar(a, valor)
+    except Exception as e:
+        registra(a, f"permitido, comando não rodou: {e.__class__.__name__}")
+        print(f"segredo/usar: o comando não rodou ({e.__class__.__name__})", file=sys.stderr)
+        return 127
+    registra(a, "permitido, estourou o tempo" if estourou else "permitido", codigo)
+    sys.stdout.write(redigir(out or "", valor))
+    sys.stderr.write(redigir(err or "", valor))
+    if estourou:
+        print(f"segredo/usar: o comando passou de {a['timeout']} s e foi parado com o grupo inteiro",
+              file=sys.stderr)
+    return codigo
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

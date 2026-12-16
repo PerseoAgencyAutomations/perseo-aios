@@ -1,0 +1,36 @@
+# Segredos: nunca entram no histórico
+secrets/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*token*.txt
+*.token
+credentials*.json
+.claude/settings.local.json
+
+# Dado de cliente e prospecção: fica na máquina, fora do git
+clients/
+
+# Dependências e ambientes
+node_modules/
+.venv/
+.venv*/
+__pycache__/
+*.pyc
+
+# Saída de build e cache
+dist/
+.cache/
+
+# Mídia pesada
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.mp3
+*.wav
+*.m4a
+*.zip
