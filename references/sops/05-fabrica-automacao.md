@@ -18,7 +18,7 @@
 | 6 | **Especificação dos nós:** `type`, operação, parâmetros, credencial, `typeVersion`, conferidos na instância | modelo, operador confere | `DESIGN.md §4` |
 | 7 | **Código:** `workflow.json` a partir da especificação. Passos sem IA primeiro. Dado real fixado no nó pra testar sem chamar a API de novo | modelo | `workflow.json` |
 | 8 | **Teste em cadeia:** importar e rodar nó a nó com a saída real do anterior | operador no n8n | cada nó com sucesso |
-| 9 | **Prova:** papel de negócio, comparação com o jeito comum, bateria, veredito com número | `automation-proof` | `DESIGN.md`, seção Prova |
+| 9 | **Prova:** papel de negócio, comparação com o jeito comum, bateria, veredito com número. A bateria pode ser escrita já no passo 6; o veredito só sai aqui | `automation-proof` | `DESIGN.md`, seção Prova |
 | 10 | **Subida gradual:** uma execução real pequena, depois parte do volume, depois tudo. Botão de desligar definido | operador | no ar |
 | 11 | **README:** fluxo em texto, credenciais por nó, como testar, contrato de entrada e saída | modelo | `README.md` |
 

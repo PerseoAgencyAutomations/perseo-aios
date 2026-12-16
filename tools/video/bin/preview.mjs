@@ -27,7 +27,7 @@ if (!sceneArg) {
 const scene = path.resolve(sceneArg);
 const toolDir = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 // a raiz precisa conter a cena e a lib/ que ela referencia
-const root = path.resolve(opt('--root', scene.startsWith(toolDir) ? toolDir : path.dirname(scene)));
+const root = path.resolve(opt('--root', scene.startsWith(toolDir + path.sep) ? toolDir : path.dirname(scene)));
 const port = Number(opt('--port', 4321));
 const audio = opt('--audio', '');
 
@@ -127,7 +127,7 @@ const server = http.createServer((req, res) => {
 
 server.listen(port, '127.0.0.1', () => {
 	const rel = path.relative(root, scene).split(path.sep).map(encodeURIComponent).join('/');
-	const url = `http://localhost:${port}/${rel}`;
+	const url = `http://127.0.0.1:${port}/${rel}`;
 	console.log(`preview em ${url}`);
 	console.log(`raiz: ${root}`);
 	console.log('recarregue a página depois de editar a cena. ctrl+c encerra.');

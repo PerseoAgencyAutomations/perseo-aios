@@ -89,6 +89,15 @@ export async function openPage(alvo, { transparent = false, needsSeek = false, v
 		} catch {}
 	};
 	process.once('exit', limpa);
+	// Ctrl+C e kill não disparam 'exit' sozinhos: limpa e sai com o código do sinal
+	const porSinal = (sinal, codigo) => () => {
+		limpa();
+		process.exit(codigo);
+	};
+	const onInt = porSinal('SIGINT', 130);
+	const onTerm = porSinal('SIGTERM', 143);
+	process.once('SIGINT', onInt);
+	process.once('SIGTERM', onTerm);
 	try {
 		return await conecta();
 	} catch (e) {
@@ -211,6 +220,8 @@ export async function openPage(alvo, { transparent = false, needsSeek = false, v
 		await sleep(200);
 		limpa();
 		process.removeListener('exit', limpa);
+		process.removeListener('SIGINT', onInt);
+		process.removeListener('SIGTERM', onTerm);
 	};
 
 	return { send, on, evalJs, seek, screenshot, close, goto, setViewport, duration, file: isUrl ? alvo : path.resolve(alvo) };

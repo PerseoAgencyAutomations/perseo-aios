@@ -57,6 +57,8 @@ def words(s, idioma='pt'):
     s = s.lower().replace('’', "'").replace('-', ' ')
     # separador de milhar: ponto em português (1.500), vírgula em inglês (1,500); decimal fica separado
     s = re.sub(r'(?<=\d)\.(?=\d{3}\b)' if idioma == 'pt' else r'(?<=\d),(?=\d{3}\b)', '', s)
+    # decimal se fala: "3,5" é "três vírgula cinco"; "3.5" é "three point five"
+    s = re.sub(r'(?<=\d),(?=\d)', ' virgula ', s) if idioma == 'pt' else re.sub(r'(?<=\d)\.(?=\d)', ' point ', s)
     falar = num_pt if idioma == 'pt' else num
     s = re.sub(r'\d+', lambda m: ' ' + falar(int(m.group())) + ' ', s)
     s = ''.join(c for c in unicodedata.normalize('NFD', s) if unicodedata.category(c) != 'Mn')

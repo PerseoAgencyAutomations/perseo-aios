@@ -9,7 +9,8 @@
 //   toque           link ou botão menor que 24x24 px no celular, sem os 24 px de folga em volta
 //                   que o WCAG 2.2 (2.5.8) aceita como exceção; link dentro de frase não conta
 //   erro de JS      exceção na página, até --espera ms depois de carregar
-//   recurso         imagem, script ou CSS respondendo 400 ou mais
+//   recurso         imagem, script, CSS, fonte ou mídia respondendo 400 ou mais, ou que não carregou
+//   página          o próprio endereço respondendo 400 ou mais
 //   link quebrado   link da mesma origem respondendo 400 ou mais
 //   h1              nenhum ou mais de um
 //   viewport        sem <meta name="viewport">
@@ -63,8 +64,19 @@ pagina.on('Runtime.exceptionThrown', (p) => errosJs.push(p.exceptionDetails?.exc
 pagina.on('Runtime.consoleAPICalled', (p) => {
 	if (p.type === 'error') consoleErros.push(p.args?.map((a) => a.value ?? a.description ?? '').join(' ').slice(0, 140));
 });
+// só o que a página precisa pra aparecer; chamada de API (fetch/XHR) pode responder 401 de propósito
+const TIPOS = new Set(['Image', 'Script', 'Stylesheet', 'Font', 'Media']);
+const pedidos = new Map();
+let statusPrincipal = null;
+pagina.on('Network.requestWillBeSent', (p) => pedidos.set(p.requestId, { url: p.request.url, tipo: p.type }));
 pagina.on('Network.responseReceived', (p) => {
-	if (p.type !== 'Document' && p.response?.status >= 400) recursos.push(`${p.response.status} ${p.response.url}`);
+	if (p.type === 'Document' && p.frameId && p.response?.url?.split('#')[0] === alvo.split('#')[0]) statusPrincipal = p.response.status;
+	if (TIPOS.has(p.type) && p.response?.status >= 400) recursos.push(`${p.response.status} ${p.response.url}`);
+});
+// arquivo local não tem status HTTP: o que não existe chega como falha de carga
+pagina.on('Network.loadingFailed', (p) => {
+	const r = pedidos.get(p.requestId);
+	if (r && TIPOS.has(p.type || r.tipo) && !p.canceled) recursos.push(`não carregou (${p.errorText}) ${r.url}`);
 });
 await pagina.send('Network.enable');
 // recarrega pra pegar erro que acontece no carregamento, já com os ouvintes ligados
@@ -167,6 +179,7 @@ if (meta.semAlt.length) aviso(`${meta.semAlt.length} imagem(ns) sem alt: ${meta.
 if (LOCAL && !contatoNoCelular) aviso('negócio local sem link de telefone ou WhatsApp visível no celular');
 
 await dorme(ESPERA);
+if (statusPrincipal >= 400) falha(`a própria página respondeu ${statusPrincipal}`);
 for (const e of [...new Set(errosJs)]) falha(`erro de JS: ${e}`);
 for (const r of [...new Set(recursos)]) falha(`recurso quebrado: ${r}`);
 for (const c of [...new Set(consoleErros)]) aviso(`console.error: ${c}`);
@@ -184,7 +197,8 @@ for (const url of ehUrl ? meta.links.slice(0, MAX_LINKS) : []) {
 	}
 }
 
-console.log(`${alvo}\nlarguras: ${LARGURAS.join(', ')} · links da mesma origem testados: ${testados}/${meta.links.length}\n`);
+const linhaLinks = ehUrl ? `links da mesma origem testados: ${testados}/${meta.links.length}` : 'links: não testados (arquivo local)';
+console.log(`${alvo}\nlarguras: ${LARGURAS.join(', ')} · ${linhaLinks}\n`);
 for (const f of falhas) console.log('FALHA  ' + f);
 for (const a of avisos) console.log('aviso  ' + a);
 console.log(`\n${falhas.length} falha(s), ${avisos.length} aviso(s)`);

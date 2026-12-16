@@ -36,7 +36,7 @@ Lista de conferência:
 - Texto de corpo com 16 px no celular; nada abaixo de 12 px
 - Nada passa da largura da tela no celular
 
-Rode `node tools/web/checa-site.mjs <url ou arquivo.html>`: ele mede quase toda essa lista. Contraste se mede com o par de cores real (DevTools do navegador, aba de acessibilidade); sem cor definida, o padrão do navegador passa.
+Rode `node tools/web/checa-site.mjs <url ou arquivo.html>`: ele mede viewport, título, descrição, h1 único, transbordo, área de toque, texto abaixo de 12 px, imagem sem `alt` e erro de JavaScript. `lang`, `charset`, ordem dos títulos, `label`, `aria-label` e corpo de 16 px ficam pra você conferir no código. Contraste se mede com o par de cores real (DevTools do navegador, aba de acessibilidade); sem cor definida, o padrão do navegador passa.
 
 ## Wireframe em texto
 

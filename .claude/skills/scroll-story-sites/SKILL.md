@@ -40,7 +40,7 @@ Fixe a seção, avance um índice de quadro com o progresso do scroll e desenhe 
 gsap.registerPlugin(ScrollTrigger);
 const canvas = document.getElementById('topo');
 const ctx = canvas.getContext('2d');
-const QUADROS = 60;
+const QUADROS = 60; // o número de arquivos em /quadros: com 8 fotos, 8
 const imgs = [];
 
 function ajusta() {
